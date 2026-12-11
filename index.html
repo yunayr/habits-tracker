@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="StepFlow" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <title>StepFlow | 防半途而廢習慣追蹤</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* ==========================================
+       樣式區：低飽和莫蘭迪留白極簡設計 (Mobile-First)
+       ========================================== */
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE6;
+      --text-main: #2F3432;
+      --text-sub: #747B77;
+      --primary: #5B7065;       /* 鼠尾草綠 - 完整達標 */
+      --primary-light: #E6ECE8;
+      --secondary: #8FA69B;     /* 淺灰綠 - 保底達標 */
+      --secondary-light: #F0F4F2;
+      --accent: #C88A65;        /* 暖陶土 - 中斷/提醒 */
+      --accent-light: #F9EFE9;
+      --border: #E4E0D8;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(47, 52, 50, 0.04);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 18px 24px;
+    }
+
+    /* 頂部列 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--primary); }
+    .date-badge { font-size: 13px; color: var(--text-sub); background: var(--surface-muted); padding: 4px 10px; border-radius: 20px; }
+
+    /* 卡片元件 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .habit-title { font-size: 17px; font-weight: 600; margin: 0; }
+    .sprint-tag {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 9px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* 進度條 */
+    .progress-wrap { margin-bottom: 14px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+    .progress-fill-full { background: var(--primary); height: 100%; transition: width 0.3s ease; }
+    .progress-fill-min { background: var(--secondary); height: 100%; transition: width 0.3s ease; }
+
+    /* 雙軌打卡按鈕區 */
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-track {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .btn-track:active { transform: scale(0.98); }
+
+    .btn-track .tier { font-size: 12px; font-weight: 600; }
+    .btn-track .goal-text { font-size: 13px; color: var(--text-main); font-weight: 500; }
+    .btn-track .mins-text { font-size: 11px; color: var(--text-sub); }
+
+    .btn-min .tier { color: #5E786C; }
+    .btn-full .tier { color: var(--primary); }
+
+    .btn-min.active {
+      background: var(--secondary-light);
+      border-color: var(--secondary);
+    }
+    .btn-full.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      margin-top: 10px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* 中斷無痛重啟提示卡 */
+    .recovery-banner {
+      background: var(--accent-light);
+      border: 1px solid #E8C9B5;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .recovery-title { font-size: 15px; font-weight: 600; color: #8C5332; margin: 0 0 6px; }
+    .recovery-desc { font-size: 13px; color: #6E4A36; margin: 0 0 12px; }
+
+    .reason-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid #DFC2B0;
+      background: #FFFFFF;
+      color: #6E4A36;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.selected { background: var(--accent); color: #FFF; border-color: var(--accent); }
+
+    /* 通用表單與按鈕 */
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      background: var(--surface);
+      color: var(--text-main);
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--text-sub); margin-bottom: 5px; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.5; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* 數據看板 KPI 網格 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .kpi-num { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .kpi-label { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+    /* 30 天打卡熱力圖 */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      background: var(--surface-muted);
+      position: relative;
+    }
+    .heat-0 { background: #EED8CC; } /* 中斷已標記 */
+    .heat-1 { background: #9BB5A8; } /* 保底達標 */
+    .heat-2 { background: #4D6659; } /* 完整達標 */
+
+    .legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-sub); margin-top: 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* 中斷原因長條圖 */
+    .bar-row { margin-bottom: 10px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-bg { height: 8px; background: var(--surface-muted); border-radius: 99px; overflow: hidden; }
+    .bar-val { height: 100%; background: var(--accent); border-radius: 99px; }
+
+    /* 底部導覽列 */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 4px 16px;
+    }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+
+    /* 彈窗 Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(30, 34, 32, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px 22px 0 0;
+      padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); }
+    .error-msg { color: #B84A39; font-size: 13px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 登入 / 註冊畫面 ==================== -->
+  <div id="auth-view" class="container hidden">
+    <div style="margin-top: 36px; margin-bottom: 28px; text-align: center;">
+      <div class="brand" style="font-size: 26px;">StepFlow</div>
+      <p style="color: var(--text-sub); font-size: 14px; margin-top: 6px;">雙軌達標・無痛重啟的微習慣衝刺追蹤</p>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; gap: 8px; margin-bottom: 18px;">
+        <button id="tab-login" class="btn-primary" style="flex:1;" onclick="switchAuthMode('login')">登入</button>
+        <button id="tab-signup" class="btn-ghost" style="flex:1;" onclick="switchAuthMode('signup')">註冊新帳號</button>
+      </div>
+
+      <label>電子信箱 Email</label>
+      <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" />
+
+      <label>密碼（至少 6 碼）</label>
+      <input type="password" id="auth-password" placeholder="••••••" autocomplete="current-password" />
+
+      <div id="auth-error" class="error-msg hidden"></div>
+      <button id="auth-submit-btn" class="btn-primary" onclick="handleAuth()">登入帳號</button>
+    </div>
+    <p style="text-align:center; font-size:12px; color:var(--text-sub);">資料透過 Supabase RLS 加密隔離，支援多裝置即時同步</p>
+  </div>
+
+  <!-- ==================== 主應用程式畫面 ==================== -->
+  <div id="app-view" class="container hidden">
+    <header>
+      <div>
+        <div class="brand">StepFlow</div>
+        <div id="user-email-display" style="font-size: 11px; color: var(--text-sub);"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="today-label" class="date-badge"></span>
+        <button class="btn-ghost" onclick="handleLogout()">登出</button>
+      </div>
+    </header>
+
+    <!-- 頁面 1：今日打卡 -->
+    <main id="page-today">
+      <!-- 1B：偵測到上次打卡日至昨日有空白日，顯示無痛重啟引導區 -->
+      <div id="recovery-section" class="recovery-banner hidden">
+        <div class="recovery-title">🌿 歡迎回來！先記錄空白日，再輕鬆重啟</div>
+        <p id="recovery-summary" class="recovery-desc"></p>
+        <div class="reason-chips" id="reason-chips">
+          <button type="button" class="chip" onclick="selectReason(this, '工作忙碌')">工作忙碌</button>
+          <button type="button" class="chip" onclick="selectReason(this, '身體疲累')">身體疲累</button>
+          <button type="button" class="chip" onclick="selectReason(this, '忘記了')">忘記了</button>
+          <button type="button" class="chip" onclick="selectReason(this, '外出／聚會')">外出／聚會</button>
+          <button type="button" class="chip" onclick="selectReason(this, '心情低落')">心情低落</button>
+        </div>
+        <input type="text" id="custom-reason" placeholder="或輸入其他原因（選填）..." style="margin-bottom:10px; font-size:13px;" />
+        <button class="btn-primary" style="background: var(--accent);" onclick="submitBatchRecovery()">完成標記並進入今日 3 分鐘重啟</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:16px; margin:0;">今日習慣清單</h2>
+        <button class="btn-primary" style="width:auto; padding:7px 14px; font-size:13px;" onclick="openHabitModal()">＋ 新增習慣</button>
+      </div>
+
+      <div id="habits-list"></div>
+    </main>
+
+    <!-- 頁面 2：數據統計看板 (4B 進階分析版) -->
+    <main id="page-stats" class="hidden">
+      <h2 style="font-size:16px; margin:0 0 12px;">數據與盲點洞察</h2>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div id="kpi-streak" class="kpi-num">0</div>
+          <div class="kpi-label">最長連續天數</div>
+        </div>
+        <div class="kpi-box">
+          <div id="kpi-mins" class="kpi-num">0</div>
+          <div class="kpi-label">累積投入分鐘</div>
+        </div>
+        <div class="kpi-box">
+          <div id="kpi-rate" class="kpi-num">0%</div>
+          <div class="kpi-label">本週期達標率</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px; font-weight:600; margin-bottom:4px;">近 30 天執行熱力圖</div>
+        <div style="font-size:12px; color:var(--text-sub);">保底與完整達標皆視為延續不斷線</div>
+        <div id="heatmap-grid" class="heatmap-grid"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--surface-muted)"></i>無紀錄</span>
+          <span><i class="dot" style="background:#EED8CC"></i>中斷已標記</span>
+          <span><i class="dot" style="background:#9BB5A8"></i>保底(1分)</span>
+          <span><i class="dot" style="background:#4D6659"></i>完整(2分)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px; font-weight:600; margin-bottom:10px;">中斷原因佔比（個人放棄盲點）</div>
+        <div id="reasons-chart"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 底部導覽列 -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button id="nav-today" class="nav-item active" onclick="switchPage('today')">今日打卡</button>
+    <button id="nav-stats" class="nav-item" onclick="switchPage('stats')">數據看板</button>
+  </nav>
+
+  <!-- 新增 / 編輯習慣彈窗 -->
+  <div id="habit-modal" class="modal-backdrop" onclick="if(event.target===this) closeHabitModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0; font-size:17px;">建立微習慣</h3>
+        <button class="btn-ghost" onclick="closeHabitModal()">關閉</button>
+      </div>
+
+      <label>習慣名稱</label>
+      <input type="text" id="h-title" placeholder="例如：每日英語微學習" />
+
+      <label>保底目標（1 分・忙累時只要做這個就不算中斷）</label>
+      <input type="text" id="h-min-goal" placeholder="例如：聽 3 分鐘英文 Podcast / 看 3 個單字" />
+
+      <label>保底預計分鐘數</label>
+      <input type="number" id="h-min-mins" value="3" min="1" max="120" />
+
+      <label>完整目標（2 分・狀態好時的標準目標）</label>
+      <input type="text" id="h-full-goal" placeholder="例如：跟讀 20 分鐘 + 整理筆記" />
+
+      <label>完整預計分鐘數</label>
+      <input type="number" id="h-full-mins" value="20" min="1" max="300" />
+
+      <label>衝刺週期（Sprint Days）</label>
+      <select id="h-sprint-days">
+        <option value="14">14 天衝刺週期（推薦）</option>
+        <option value="21">21 天習慣養成週期</option>
+      </select>
+
+      <button class="btn-primary" onclick="saveHabit()">儲存習慣</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       1. SUPABASE 設定區 (請填入你的專案金鑰)
+       ========================================== */
+    const SUPABASE_URL = 'https://thlpbdprjowffyqtriek.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable__1VF5evei2RUgtRnSJXj3Q_LuHzwUQa';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    /* ==========================================
+       2. 全域狀態與日期工具
+       ========================================== */
+    let currentUser = null;
+    let authMode = 'login';
+    let habits = [];
+    let logs = [];
+    let missingGapItems = []; // 存放 { habit_id, habit_title, date }
+    let selectedSkipReason = '';
+
+    // 取得本地 YYYY-MM-DD 字串（避免時區偏差）
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    /* ==========================================
+       3. 驗證與初始化流程
+       ========================================== */
+    async function init() {
+      document.getElementById('today-label').textContent = getLocalDateStr(0);
+
+      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
+        alert('請先在 index.html 中填入你的 SUPABASE_URL 與 SUPABASE_ANON_KEY！');
+        return;
+      }
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        onSignedIn(session.user);
+      } else {
+        showAuthView();
+      }
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) onSignedIn(session.user);
+        else showAuthView();
+      });
+    }
+
+    function showAuthView() {
+      currentUser = null;
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('bottom-nav').classList.add('hidden');
+    }
+
+    async function onSignedIn(user) {
+      currentUser = user;
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+      document.getElementById('user-email-display').textContent = user.email;
+      await loadAllData();
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isLogin = mode === 'login';
+      document.getElementById('tab-login').className = isLogin ? 'btn-primary' : 'btn-ghost';
+      document.getElementById('tab-signup').className = !isLogin ? 'btn-primary' : 'btn-ghost';
+      document.getElementById('auth-submit-btn').textContent = isLogin ? '登入帳號' : '註冊並開始使用';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    async function handleAuth() {
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      if (!email || password.length < 6) {
+        errEl.textContent = '請輸入有效的 Email 與至少 6 碼密碼';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+
+      const { error } = authMode === 'login'
+        ? await sb.auth.signInWithPassword({ email, password })
+        : await sb.auth.signUp({ email, password });
+
+      btn.disabled = false;
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+    }
+
+    /* ==========================================
+       4. 資料讀取與 1B 多日斷更偵測邏輯
+       ========================================== */
+    async function loadAllData() {
+      const { data: hData, error: hErr } = await sb
+        .from('habits')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: true });
+
+      if (hErr) { console.error(hErr); return; }
+      habits = hData || [];
+
+      const { data: lData, error: lErr } = await sb
+        .from('habit_logs')
+        .select('*')
+        .order('log_date', { ascending: true });
+
+      if (lErr) { console.error(lErr); return; }
+      logs = lData || [];
+
+      detectMissingGaps();
+      renderTodayPage();
+      renderStatsPage();
+    }
+
+    // 1B：偵測每個習慣「最近一次紀錄日（或建立日）至昨日之間」的所有空白日
+    function detectMissingGaps() {
+      missingGapItems = [];
+      const yesterdayStr = getLocalDateStr(-1);
+
+      habits.forEach(habit => {
+        const habitLogs = logs.filter(l => l.habit_id === habit.id);
+        const loggedDates = new Set(habitLogs.map(l => l.log_date));
+
+        // 起始起算日：若有歷史紀錄則從最後一筆紀錄的隔天算起；若無則從習慣建立日算起
+        let cursorDate;
+        if (habitLogs.length > 0) {
+          const lastLogDate = habitLogs[habitLogs.length - 1].log_date;
+          cursorDate = addDays(lastLogDate, 1);
+        } else {
+          cursorDate = habit.created_at.slice(0, 10);
+        }
+
+        while (cursorDate <= yesterdayStr) {
+          if (!loggedDates.has(cursorDate)) {
+            missingGapItems.push({
+              habit_id: habit.id,
+              habit_title: habit.title,
+              date: cursorDate
+            });
+          }
+          cursorDate = addDays(cursorDate, 1);
+        }
+      });
+
+      const banner = document.getElementById('recovery-section');
+      if (missingGapItems.length > 0) {
+        const uniqueDates = [...new Set(missingGapItems.map(i => i.date))];
+        document.getElementById('recovery-summary').textContent =
+          `偵測到你有 ${uniqueDates.length} 天（共 ${missingGapItems.length} 筆）未留下紀錄。不需要自責，花 3 秒標記原因，馬上就能重新接軌：`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function selectReason(el, reason) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedSkipReason = reason;
+    }
+
+    // 批次補登空白日 (completion_level = 0)
+    async function submitBatchRecovery() {
+      const custom = document.getElementById('custom-reason').value.trim();
+      const finalReason = custom || selectedSkipReason || '未特別標記';
+
+      const payload = missingGapItems.map(item => ({
+        habit_id: item.habit_id,
+        user_id: currentUser.id,
+        log_date: item.date,
+        completion_level: 0,
+        duration_mins: 0,
+        skip_reason: finalReason
+      }));
+
+      const { error } = await sb
+        .from('habit_logs')
+        .upsert(payload, { onConflict: 'habit_id,log_date' });
+
+      if (error) {
+        alert('紀錄失敗：' + error.message);
+        return;
+      }
+
+      selectedSkipReason = '';
+      document.getElementById('custom-reason').value = '';
+      await loadAllData();
+    }
+
+    /* ==========================================
+       5. 今日打卡與 2A Sprint 進度渲染
+       ========================================== */
+    function renderTodayPage() {
+      const listEl = document.getElementById('habits-list');
+      const todayStr = getLocalDateStr(0);
+
+      if (habits.length === 0) {
+        listEl.innerHTML = `
+          <div class="card empty-state">
+            <p style="font-size:15px; font-weight:600; color:var(--text-main); margin-bottom:6px;">還沒有建立任何習慣</p>
+            <p style="font-size:13px; margin-bottom:16px;">從一個「3 分鐘就能完成的保底目標」開始，打造不容易半途而廢的系統。</p>
+            <button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="openHabitModal()">＋ 建立第一個微習慣</button>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = habits.map(habit => {
+        const habitLogs = logs.filter(l => l.habit_id === habit.id);
+        const todayLog = habitLogs.find(l => l.log_date === todayStr);
+        const todayLevel = todayLog ? todayLog.completion_level : null;
+
+        // 2A：計算當前 Sprint 週期進度（依達成天數計算，並區分完整 vs 保底）
+        const sprintStart = habit.sprint_start_date;
+        const sprintEnd = addDays(sprintStart, habit.sprint_days - 1);
+        const sprintLogs = habitLogs.filter(l => l.log_date >= sprintStart && l.log_date <= sprintEnd && l.completion_level > 0);
+        const fullDays = sprintLogs.filter(l => l.completion_level === 2).length;
+        const minDays = sprintLogs.filter(l => l.completion_level === 1).length;
+        const doneDays = fullDays + minDays;
+
+        const fullPct = Math.min(100, Math.round((fullDays / habit.sprint_days) * 100));
+        const minPct = Math.min(100 - fullPct, Math.round((minDays / habit.sprint_days) * 100));
+        const totalPct = Math.min(100, Math.round((doneDays / habit.sprint_days) * 100));
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="habit-title">${escapeHtml(habit.title)}</h3>
+              <span class="sprint-tag">${habit.sprint_days}天衝刺・${doneDays}/${habit.sprint_days}天 (${totalPct}%)</span>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>完整 ${fullDays} 天 ・ 保底 ${minDays} 天</span>
+                <span>剩餘 ${Math.max(0, habit.sprint_days - doneDays)} 天達標</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill-full" style="width:${fullPct}%"></div>
+                <div class="progress-fill-min" style="width:${minPct}%"></div>
+              </div>
+            </div>
+
+            <div class="checkin-grid">
+              <button class="btn-track btn-min ${todayLevel === 1 ? 'active' : ''}"
+                onclick="checkIn('${habit.id}', 1, ${habit.min_mins})">
+                <span class="tier">保底過關（1分）</span>
+                <span class="goal-text">${escapeHtml(habit.min_goal)}</span>
+                <span class="mins-text">約 ${habit.min_mins} 分鐘</span>
+              </button>
+
+              <button class="btn-track btn-full ${todayLevel === 2 ? 'active' : ''}"
+                onclick="checkIn('${habit.id}', 2, ${habit.full_mins})">
+                <span class="tier">完整達標（2分）</span>
+                <span class="goal-text">${escapeHtml(habit.full_goal)}</span>
+                <span class="mins-text">約 ${habit.full_mins} 分鐘</span>
+              </button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+              <div class="status-pill" style="margin-top:0;">
+                ${todayLevel === 2 ? '✓ 今日已完整達標' : todayLevel === 1 ? '✓ 今日已保底過關（可隨時升級為完整）' : '尚未打卡'}
+              </div>
+              <button class="btn-ghost" style="padding:3px 8px; font-size:11px;" onclick="archiveHabit('${habit.id}')">封存</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 執行今日打卡（使用 Upsert 配合 Unique Constraint 防止同日重複）
+    async function checkIn(habitId, level, mins) {
+      const todayStr = getLocalDateStr(0);
+      const { error } = await sb
+        .from('habit_logs')
+        .upsert({
+          habit_id: habitId,
+          user_id: currentUser.id,
+          log_date: todayStr,
+          completion_level: level,
+          duration_mins: mins,
+          skip_reason: null
+        }, { onConflict: 'habit_id,log_date' });
+
+      if (error) {
+        alert('打卡失敗：' + error.message);
+        return;
+      }
+      await loadAllData();
+    }
+
+    /* ==========================================
+       6. 新增與封存習慣
+       ========================================== */
+    function openHabitModal() {
+      document.getElementById('habit-modal').classList.add('open');
+    }
+
+    function closeHabitModal() {
+      document.getElementById('habit-modal').classList.remove('open');
+    }
+
+    async function saveHabit() {
+      const title = document.getElementById('h-title').value.trim();
+      const minGoal = document.getElementById('h-min-goal').value.trim();
+      const fullGoal = document.getElementById('h-full-goal').value.trim();
+      const minMins = parseInt(document.getElementById('h-min-mins').value, 10) || 3;
+      const fullMins = parseInt(document.getElementById('h-full-mins').value, 10) || 20;
+      const sprintDays = parseInt(document.getElementById('h-sprint-days').value, 10) || 14;
+
+      if (!title || !minGoal || !fullGoal) {
+        alert('請完整填寫習慣名稱、保底目標與完整目標');
+        return;
+      }
+
+      const { error } = await sb.from('habits').insert({
+        user_id: currentUser.id,
+        title,
+        min_goal: minGoal,
+        full_goal: fullGoal,
+        min_mins: minMins,
+        full_mins: fullMins,
+        sprint_days: sprintDays,
+        sprint_start_date: getLocalDateStr(0)
+      });
+
+      if (error) {
+        alert('儲存失敗：' + error.message);
+        return;
+      }
+
+      document.getElementById('h-title').value = '';
+      document.getElementById('h-min-goal').value = '';
+      document.getElementById('h-full-goal').value = '';
+      closeHabitModal();
+      await loadAllData();
+    }
+
+    async function archiveHabit(habitId) {
+      if (!confirm('確定要封存這個習慣嗎？（歷史數據仍會保留在統計看板中）')) return;
+      await sb.from('habits').update({ is_active: false }).eq('id', habitId);
+      await loadAllData();
+    }
+
+    /* ==========================================
+       7. 4B 進階數據統計看板渲染
+       ========================================== */
+    function renderStatsPage() {
+      // 1. 累積投入分鐘數
+      const totalMins = logs.reduce((sum, l) => sum + (l.duration_mins || 0), 0);
+      document.getElementById('kpi-mins').textContent = totalMins;
+
+      // 2. 計算最長連續不斷線天數（任何習慣有完成 level >= 1 即算該日延續）
+      const activeDates = [...new Set(logs.filter(l => l.completion_level > 0).map(l => l.log_date))].sort();
+      let maxStreak = 0, curStreak = 0, prevDate = null;
+      activeDates.forEach(d => {
+        if (prevDate && addDays(prevDate, 1) === d) {
+          curStreak++;
+        } else {
+          curStreak = 1;
+        }
+        if (curStreak > maxStreak) maxStreak = curStreak;
+        prevDate = d;
+      });
+      document.getElementById('kpi-streak').textContent = `${maxStreak} 天`;
+
+      // 3. 當前活躍習慣整體 Sprint 達標率
+      if (habits.length > 0) {
+        let totalTarget = 0, totalDone = 0;
+        habits.forEach(h => {
+          totalTarget += h.sprint_days;
+          const done = logs.filter(l => l.habit_id === h.id && l.log_date >= h.sprint_start_date && l.completion_level > 0).length;
+          totalDone += Math.min(h.sprint_days, done);
+        });
+        document.getElementById('kpi-rate').textContent = `${Math.round((totalDone / totalTarget) * 100)}%`;
+      } else {
+        document.getElementById('kpi-rate').textContent = '0%';
+      }
+
+      // 4. 近 30 天熱力圖（取當日所有習慣中的最高完成等級）
+      const heatEl = document.getElementById('heatmap-grid');
+      let cellsHtml = '';
+      for (let i = -29; i <= 0; i++) {
+        const dStr = getLocalDateStr(i);
+        const dayLogs = logs.filter(l => l.log_date === dStr);
+        let cls = 'heat-cell';
+        if (dayLogs.length > 0) {
+          const maxLv = Math.max(...dayLogs.map(l => l.completion_level));
+          cls += ` heat-${maxLv}`;
+        }
+        cellsHtml += `<div class="${cls}" title="${dStr}"></div>`;
+      }
+      heatEl.innerHTML = cellsHtml;
+
+      // 5. 中斷原因佔比長條圖
+      const skipLogs = logs.filter(l => l.completion_level === 0 && l.skip_reason);
+      const reasonEl = document.getElementById('reasons-chart');
+      if (skipLogs.length === 0) {
+        reasonEl.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">目前尚無中斷紀錄，繼續保持！</div>`;
+      } else {
+        const counts = {};
+        skipLogs.forEach(l => { counts[l.skip_reason] = (counts[l.skip_reason] || 0) + 1; });
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        reasonEl.innerHTML = sorted.map(([reason, count]) => {
+          const pct = Math.round((count / skipLogs.length) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-label">
+                <span>${escapeHtml(reason)}</span>
+                <span style="color:var(--text-sub);">${count} 次 (${pct}%)</span>
+              </div>
+              <div class="bar-bg"><div class="bar-val" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function switchPage(page) {
+      const isToday = page === 'today';
+      document.getElementById('page-today').classList.toggle('hidden', !isToday);
+      document.getElementById('page-stats').classList.toggle('hidden', isToday);
+      document.getElementById('nav-today').classList.toggle('active', isToday);
+      document.getElementById('nav-stats').classList.toggle('active', !isToday);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
