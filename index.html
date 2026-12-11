@@ -23,7 +23,7 @@
       --text-sub: #747B77;
       --primary: #5B7065;       /* 鼠尾草綠 - 完整達標 */
       --primary-light: #E6ECE8;
-      --secondary: #8FA69B;     /* 淺灰綠 - 保底達標 */
+      --secondary: #8FA69B;     /* 淺灰綠 - 微努力達標 */
       --secondary-light: #F0F4F2;
       --accent: #C88A65;        /* 暖陶土 - 中斷/提醒 */
       --accent-light: #F9EFE9;
@@ -144,14 +144,26 @@
       border-color: var(--primary);
     }
 
-    .status-pill {
-      display: inline-flex;
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-muted);
+      gap: 8px;
+    }
+
+    .status-pill {
       font-size: 12px;
-      margin-top: 10px;
       color: var(--primary);
       font-weight: 500;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     /* 中斷無痛重啟提示卡 */
@@ -215,6 +227,28 @@
       cursor: pointer;
     }
 
+    .btn-mini {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* 補登狀態提示框 */
+    .backfill-status-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
     /* 數據看板 KPI 網格 */
     .kpi-grid {
       display: grid;
@@ -246,10 +280,10 @@
       position: relative;
     }
     .heat-0 { background: #EED8CC; } /* 中斷已標記 */
-    .heat-1 { background: #9BB5A8; } /* 保底達標 */
+    .heat-1 { background: #9BB5A8; } /* 微努力達標 */
     .heat-2 { background: #4D6659; } /* 完整達標 */
 
-    .legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-sub); margin-top: 10px; }
+    .legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-sub); margin-top: 10px; flex-wrap: wrap; }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
     .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
@@ -393,12 +427,12 @@
 
       <div class="card">
         <div style="font-size:15px; font-weight:600; margin-bottom:4px;">近 30 天執行熱力圖</div>
-        <div style="font-size:12px; color:var(--text-sub);">保底與完整達標皆視為延續不斷線</div>
+        <div style="font-size:12px; color:var(--text-sub);">微努力與完整達標皆視為延續不斷線</div>
         <div id="heatmap-grid" class="heatmap-grid"></div>
         <div class="legend">
           <span><i class="dot" style="background:var(--surface-muted)"></i>無紀錄</span>
           <span><i class="dot" style="background:#EED8CC"></i>中斷已標記</span>
-          <span><i class="dot" style="background:#9BB5A8"></i>保底(1分)</span>
+          <span><i class="dot" style="background:#9BB5A8"></i>微努力(1分)</span>
           <span><i class="dot" style="background:#4D6659"></i>完整(2分)</span>
         </div>
       </div>
@@ -416,7 +450,7 @@
     <button id="nav-stats" class="nav-item" onclick="switchPage('stats')">數據看板</button>
   </nav>
 
-  <!-- 新增 / 編輯習慣彈窗 -->
+  <!-- 新增習慣彈窗 -->
   <div id="habit-modal" class="modal-backdrop" onclick="if(event.target===this) closeHabitModal()">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
@@ -427,10 +461,10 @@
       <label>習慣名稱</label>
       <input type="text" id="h-title" placeholder="例如：每日英語微學習" />
 
-      <label>保底目標（1 分・忙累時只要做這個就不算中斷）</label>
+      <label>微努力目標（1 分・忙累時只要做這個就不算中斷）</label>
       <input type="text" id="h-min-goal" placeholder="例如：聽 3 分鐘英文 Podcast / 看 3 個單字" />
 
-      <label>保底預計分鐘數</label>
+      <label>微努力預計分鐘數</label>
       <input type="number" id="h-min-mins" value="3" min="1" max="120" />
 
       <label>完整目標（2 分・狀態好時的標準目標）</label>
@@ -446,6 +480,39 @@
       </select>
 
       <button class="btn-primary" onclick="saveHabit()">儲存習慣</button>
+    </div>
+  </div>
+
+  <!-- 補登過去日期彈窗 -->
+  <div id="backfill-modal" class="modal-backdrop" onclick="if(event.target===this) closeBackfillModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0; font-size:17px;">補登過去紀錄</h3>
+          <div id="bf-habit-title" style="font-size:13px; color:var(--primary); font-weight:500; margin-top:2px;"></div>
+        </div>
+        <button class="btn-ghost" onclick="closeBackfillModal()">關閉</button>
+      </div>
+
+      <label>選擇要補登的日期（限過去日期）</label>
+      <input type="date" id="bf-date" onchange="updateBackfillStatusPreview()" />
+
+      <div id="bf-current-status" class="backfill-status-box"></div>
+
+      <label style="margin-bottom:8px;">選擇該日實際達成等級（將覆蓋原紀錄）</label>
+      <div class="checkin-grid">
+        <button type="button" class="btn-track btn-min" onclick="submitBackfill(1)">
+          <span class="tier">補登：今天也努力了！（1分）</span>
+          <span id="bf-min-goal" class="goal-text"></span>
+          <span id="bf-min-mins" class="mins-text"></span>
+        </button>
+
+        <button type="button" class="btn-track btn-full" onclick="submitBackfill(2)">
+          <span class="tier">補登：完整達標（2分）</span>
+          <span id="bf-full-goal" class="goal-text"></span>
+          <span id="bf-full-mins" class="mins-text"></span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -465,10 +532,10 @@
     let authMode = 'login';
     let habits = [];
     let logs = [];
-    let missingGapItems = []; // 存放 { habit_id, habit_title, date }
+    let missingGapItems = [];
     let selectedSkipReason = '';
+    let activeBackfillHabit = null;
 
-    // 取得本地 YYYY-MM-DD 字串（避免時區偏差）
     function getLocalDateStr(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
@@ -590,7 +657,6 @@
       renderStatsPage();
     }
 
-    // 1B：偵測每個習慣「最近一次紀錄日（或建立日）至昨日之間」的所有空白日
     function detectMissingGaps() {
       missingGapItems = [];
       const yesterdayStr = getLocalDateStr(-1);
@@ -599,7 +665,6 @@
         const habitLogs = logs.filter(l => l.habit_id === habit.id);
         const loggedDates = new Set(habitLogs.map(l => l.log_date));
 
-        // 起始起算日：若有歷史紀錄則從最後一筆紀錄的隔天算起；若無則從習慣建立日算起
         let cursorDate;
         if (habitLogs.length > 0) {
           const lastLogDate = habitLogs[habitLogs.length - 1].log_date;
@@ -624,7 +689,7 @@
       if (missingGapItems.length > 0) {
         const uniqueDates = [...new Set(missingGapItems.map(i => i.date))];
         document.getElementById('recovery-summary').textContent =
-          `偵測到你有 ${uniqueDates.length} 天（共 ${missingGapItems.length} 筆）未留下紀錄。不需要自責，花 3 秒標記原因，馬上就能重新接軌：`;
+          `偵測到你有 ${uniqueDates.length} 天（共 ${missingGapItems.length} 筆）未留下紀錄。若當天其實有練習，可點下方習慣卡片的「補登過去」；若確實休息，花 3 秒標記原因即可重新接軌：`;
         banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
@@ -637,7 +702,6 @@
       selectedSkipReason = reason;
     }
 
-    // 批次補登空白日 (completion_level = 0)
     async function submitBatchRecovery() {
       const custom = document.getElementById('custom-reason').value.trim();
       const finalReason = custom || selectedSkipReason || '未特別標記';
@@ -676,7 +740,7 @@
         listEl.innerHTML = `
           <div class="card empty-state">
             <p style="font-size:15px; font-weight:600; color:var(--text-main); margin-bottom:6px;">還沒有建立任何習慣</p>
-            <p style="font-size:13px; margin-bottom:16px;">從一個「3 分鐘就能完成的保底目標」開始，打造不容易半途而廢的系統。</p>
+            <p style="font-size:13px; margin-bottom:16px;">從一個「3 分鐘就能完成的微努力目標」開始，打造不容易半途而廢的系統。</p>
             <button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="openHabitModal()">＋ 建立第一個微習慣</button>
           </div>`;
         return;
@@ -687,10 +751,12 @@
         const todayLog = habitLogs.find(l => l.log_date === todayStr);
         const todayLevel = todayLog ? todayLog.completion_level : null;
 
-        // 2A：計算當前 Sprint 週期進度（依達成天數計算，並區分完整 vs 保底）
-        const sprintStart = habit.sprint_start_date;
-        const sprintEnd = addDays(sprintStart, habit.sprint_days - 1);
-        const sprintLogs = habitLogs.filter(l => l.log_date >= sprintStart && l.log_date <= sprintEnd && l.completion_level > 0);
+        // 2A：依達成天數計算 Sprint 進度
+        const earliestLogDate = habitLogs.length > 0 ? habitLogs[0].log_date : habit.sprint_start_date;
+        const effectiveStart = earliestLogDate < habit.sprint_start_date ? earliestLogDate : habit.sprint_start_date;
+        const sprintEnd = addDays(effectiveStart, habit.sprint_days - 1);
+
+        const sprintLogs = habitLogs.filter(l => l.log_date >= effectiveStart && l.log_date <= sprintEnd && l.completion_level > 0);
         const fullDays = sprintLogs.filter(l => l.completion_level === 2).length;
         const minDays = sprintLogs.filter(l => l.completion_level === 1).length;
         const doneDays = fullDays + minDays;
@@ -708,7 +774,7 @@
 
             <div class="progress-wrap">
               <div class="progress-meta">
-                <span>完整 ${fullDays} 天 ・ 保底 ${minDays} 天</span>
+                <span>完整 ${fullDays} 天 ・ 微努力 ${minDays} 天</span>
                 <span>剩餘 ${Math.max(0, habit.sprint_days - doneDays)} 天達標</span>
               </div>
               <div class="progress-track">
@@ -719,54 +785,122 @@
 
             <div class="checkin-grid">
               <button class="btn-track btn-min ${todayLevel === 1 ? 'active' : ''}"
-                onclick="checkIn('${habit.id}', 1, ${habit.min_mins})">
-                <span class="tier">保底過關（1分）</span>
+                onclick="checkIn('${habit.id}', 1, ${habit.min_mins}, '${todayStr}')">
+                <span class="tier">今天也努力了！（1分）</span>
                 <span class="goal-text">${escapeHtml(habit.min_goal)}</span>
                 <span class="mins-text">約 ${habit.min_mins} 分鐘</span>
               </button>
 
               <button class="btn-track btn-full ${todayLevel === 2 ? 'active' : ''}"
-                onclick="checkIn('${habit.id}', 2, ${habit.full_mins})">
+                onclick="checkIn('${habit.id}', 2, ${habit.full_mins}, '${todayStr}')">
                 <span class="tier">完整達標（2分）</span>
                 <span class="goal-text">${escapeHtml(habit.full_goal)}</span>
                 <span class="mins-text">約 ${habit.full_mins} 分鐘</span>
               </button>
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-              <div class="status-pill" style="margin-top:0;">
-                ${todayLevel === 2 ? '✓ 今日已完整達標' : todayLevel === 1 ? '✓ 今日已保底過關（可隨時升級為完整）' : '尚未打卡'}
+            <div class="card-footer">
+              <div class="status-pill">
+                ${todayLevel === 2 ? '✓ 今日已完整達標' : todayLevel === 1 ? '✓ 今天也努力了！' : '今日尚未打卡'}
               </div>
-              <button class="btn-ghost" style="padding:3px 8px; font-size:11px;" onclick="archiveHabit('${habit.id}')">封存</button>
+              <div class="card-actions">
+                <button class="btn-mini" onclick="openBackfillModal('${habit.id}')">📅 補登過去</button>
+                <button class="btn-mini" style="color:var(--text-sub);" onclick="archiveHabit('${habit.id}')">封存</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // 執行今日打卡（使用 Upsert 配合 Unique Constraint 防止同日重複）
-    async function checkIn(habitId, level, mins) {
-      const todayStr = getLocalDateStr(0);
+    // 執行打卡或補登（使用 Upsert 配合 Unique Constraint 防止同日重複）
+    async function checkIn(habitId, level, mins, targetDateStr) {
       const { error } = await sb
         .from('habit_logs')
         .upsert({
           habit_id: habitId,
           user_id: currentUser.id,
-          log_date: todayStr,
+          log_date: targetDateStr,
           completion_level: level,
           duration_mins: mins,
           skip_reason: null
         }, { onConflict: 'habit_id,log_date' });
 
       if (error) {
-        alert('打卡失敗：' + error.message);
+        alert('紀錄失敗：' + error.message);
         return;
       }
       await loadAllData();
     }
 
     /* ==========================================
-       6. 新增與封存習慣
+       6. 補登過去日期彈窗邏輯
+       ========================================== */
+    function openBackfillModal(habitId) {
+      const habit = habits.find(h => h.id === habitId);
+      if (!habit) return;
+      activeBackfillHabit = habit;
+
+      const yesterdayStr = getLocalDateStr(-1);
+      const dateInput = document.getElementById('bf-date');
+      dateInput.max = yesterdayStr;
+      dateInput.value = yesterdayStr;
+
+      document.getElementById('bf-habit-title').textContent = `習慣項目：${habit.title}`;
+      document.getElementById('bf-min-goal').textContent = habit.min_goal;
+      document.getElementById('bf-min-mins').textContent = `補登 ${habit.min_mins} 分鐘`;
+      document.getElementById('bf-full-goal').textContent = habit.full_goal;
+      document.getElementById('bf-full-mins').textContent = `補登 ${habit.full_mins} 分鐘`;
+
+      updateBackfillStatusPreview();
+      document.getElementById('backfill-modal').classList.add('open');
+    }
+
+    function closeBackfillModal() {
+      activeBackfillHabit = null;
+      document.getElementById('backfill-modal').classList.remove('open');
+    }
+
+    function updateBackfillStatusPreview() {
+      if (!activeBackfillHabit) return;
+      const selectedDate = document.getElementById('bf-date').value;
+      const statusBox = document.getElementById('bf-current-status');
+
+      if (!selectedDate) {
+        statusBox.textContent = '請選擇一個過去的日期';
+        return;
+      }
+
+      const existing = logs.find(l => l.habit_id === activeBackfillHabit.id && l.log_date === selectedDate);
+      if (!existing) {
+        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--text-main);">尚無任何紀錄</span>`;
+      } else if (existing.completion_level === 2) {
+        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--primary); font-weight:600;">已完整達標（${existing.duration_mins} 分鐘）</span>`;
+      } else if (existing.completion_level === 1) {
+        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:#5E786C; font-weight:600;">已完成微努力（${existing.duration_mins} 分鐘）</span>`;
+      } else {
+        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--accent); font-weight:600;">曾標記中斷（${escapeHtml(existing.skip_reason || '未填原因')}）</span>`;
+      }
+    }
+
+    async function submitBackfill(level) {
+      if (!activeBackfillHabit) return;
+      const selectedDate = document.getElementById('bf-date').value;
+      const todayStr = getLocalDateStr(0);
+
+      if (!selectedDate || selectedDate >= todayStr) {
+        alert('請選擇今天以前的過去日期');
+        return;
+      }
+
+      const mins = level === 2 ? activeBackfillHabit.full_mins : activeBackfillHabit.min_mins;
+      const habitId = activeBackfillHabit.id;
+      closeBackfillModal();
+      await checkIn(habitId, level, mins, selectedDate);
+    }
+
+    /* ==========================================
+       7. 新增與封存習慣
        ========================================== */
     function openHabitModal() {
       document.getElementById('habit-modal').classList.add('open');
@@ -785,7 +919,7 @@
       const sprintDays = parseInt(document.getElementById('h-sprint-days').value, 10) || 14;
 
       if (!title || !minGoal || !fullGoal) {
-        alert('請完整填寫習慣名稱、保底目標與完整目標');
+        alert('請完整填寫習慣名稱、微努力目標與完整目標');
         return;
       }
 
@@ -819,14 +953,12 @@
     }
 
     /* ==========================================
-       7. 4B 進階數據統計看板渲染
+       8. 4B 進階數據統計看板渲染
        ========================================== */
     function renderStatsPage() {
-      // 1. 累積投入分鐘數
       const totalMins = logs.reduce((sum, l) => sum + (l.duration_mins || 0), 0);
       document.getElementById('kpi-mins').textContent = totalMins;
 
-      // 2. 計算最長連續不斷線天數（任何習慣有完成 level >= 1 即算該日延續）
       const activeDates = [...new Set(logs.filter(l => l.completion_level > 0).map(l => l.log_date))].sort();
       let maxStreak = 0, curStreak = 0, prevDate = null;
       activeDates.forEach(d => {
@@ -840,12 +972,14 @@
       });
       document.getElementById('kpi-streak').textContent = `${maxStreak} 天`;
 
-      // 3. 當前活躍習慣整體 Sprint 達標率
       if (habits.length > 0) {
         let totalTarget = 0, totalDone = 0;
         habits.forEach(h => {
           totalTarget += h.sprint_days;
-          const done = logs.filter(l => l.habit_id === h.id && l.log_date >= h.sprint_start_date && l.completion_level > 0).length;
+          const hLogs = logs.filter(l => l.habit_id === h.id);
+          const earliest = hLogs.length > 0 ? hLogs[0].log_date : h.sprint_start_date;
+          const effStart = earliest < h.sprint_start_date ? earliest : h.sprint_start_date;
+          const done = hLogs.filter(l => l.log_date >= effStart && l.completion_level > 0).length;
           totalDone += Math.min(h.sprint_days, done);
         });
         document.getElementById('kpi-rate').textContent = `${Math.round((totalDone / totalTarget) * 100)}%`;
@@ -853,7 +987,6 @@
         document.getElementById('kpi-rate').textContent = '0%';
       }
 
-      // 4. 近 30 天熱力圖（取當日所有習慣中的最高完成等級）
       const heatEl = document.getElementById('heatmap-grid');
       let cellsHtml = '';
       for (let i = -29; i <= 0; i++) {
@@ -868,7 +1001,6 @@
       }
       heatEl.innerHTML = cellsHtml;
 
-      // 5. 中斷原因佔比長條圖
       const skipLogs = logs.filter(l => l.completion_level === 0 && l.skip_reason);
       const reasonEl = document.getElementById('reasons-chart');
       if (skipLogs.length === 0) {
