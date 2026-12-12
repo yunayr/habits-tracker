@@ -5,10 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="StepFlow" />
+  <meta name="apple-mobile-web-app-title" content="SlowStep" />
   <meta name="theme-color" content="#F7F6F2" />
-  <title>StepFlow | 防半途而廢習慣追蹤</title>
+  <title>SlowStep</title>
+  <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%235B7065'/%3E%3Cpath d='M121 356 H211 V256 H301 V156 H391' fill='none' stroke='%23FFFFFF' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
+  <script>
+    // 將 SVG Favicon 繪製為 180x180 PNG Data URL，供 iPhone Safari 加入主畫面顯示
+    (function injectAppleTouchIcon() {
+      const faviconEl = document.getElementById('favicon-svg');
+      if (!faviconEl) return;
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.fillStyle = '#5B7065';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.drawImage(img, 0, 0, 180, 180);
+        const link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.sizes = '180x180';
+        link.href = canvas.toDataURL('image/png');
+        document.head.appendChild(link);
+      };
+      img.src = faviconEl.href;
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -152,6 +177,7 @@
       padding-top: 10px;
       border-top: 1px solid var(--surface-muted);
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .status-pill {
@@ -164,6 +190,7 @@
       display: flex;
       gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     /* 中斷無痛重啟提示卡 */
@@ -249,7 +276,27 @@
       margin-bottom: 14px;
     }
 
-    /* 數據看板 KPI 網格 */
+    /* 數據看板檢視範圍篩選與 KPI 網格 */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .filter-select {
+      margin-bottom: 0;
+      padding: 9px 12px;
+      font-size: 14px;
+      flex: 1;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -339,6 +386,13 @@
     .hidden { display: none !important; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); }
     .error-msg { color: #B84A39; font-size: 13px; margin-bottom: 10px; }
+    .modal-hint {
+      font-size: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      margin: 10px 0 0;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -346,7 +400,7 @@
   <!-- ==================== 登入 / 註冊畫面 ==================== -->
   <div id="auth-view" class="container hidden">
     <div style="margin-top: 36px; margin-bottom: 28px; text-align: center;">
-      <div class="brand" style="font-size: 26px;">StepFlow</div>
+      <div class="brand" style="font-size: 26px;">SlowStep</div>
       <p style="color: var(--text-sub); font-size: 14px; margin-top: 6px;">雙軌達標・無痛重啟的微習慣衝刺追蹤</p>
     </div>
 
@@ -372,7 +426,7 @@
   <div id="app-view" class="container hidden">
     <header>
       <div>
-        <div class="brand">StepFlow</div>
+        <div class="brand">SlowStep</div>
         <div id="user-email-display" style="font-size: 11px; color: var(--text-sub);"></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
@@ -409,6 +463,13 @@
     <!-- 頁面 2：數據統計看板 (4B 進階分析版) -->
     <main id="page-stats" class="hidden">
       <h2 style="font-size:16px; margin:0 0 12px;">數據與盲點洞察</h2>
+
+      <div class="filter-bar">
+        <label for="stats-habit-filter" class="filter-label">檢視範圍</label>
+        <select id="stats-habit-filter" class="filter-select" onchange="onStatsFilterChange(this.value)">
+          <option value="all">全部習慣總覽</option>
+        </select>
+      </div>
 
       <div class="kpi-grid">
         <div class="kpi-box">
@@ -483,6 +544,43 @@
     </div>
   </div>
 
+  <!-- 編輯既有習慣彈窗 -->
+  <div id="edit-habit-modal" class="modal-backdrop" onclick="if(event.target===this) closeEditHabitModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0; font-size:17px;">編輯習慣設定</h3>
+        <button class="btn-ghost" onclick="closeEditHabitModal()">關閉</button>
+      </div>
+
+      <label for="e-title">習慣名稱</label>
+      <input type="text" id="e-title" placeholder="例如：每日英語微學習" />
+
+      <label for="e-sprint-start-date">開始日期</label>
+      <input type="date" id="e-sprint-start-date" />
+
+      <label for="e-min-goal">微努力目標（1 分・忙累時只要做這個就不算中斷）</label>
+      <input type="text" id="e-min-goal" placeholder="例如：聽 3 分鐘英文 Podcast / 看 3 個單字" />
+
+      <label for="e-min-mins">微努力預計分鐘數</label>
+      <input type="number" id="e-min-mins" value="3" min="1" max="120" />
+
+      <label for="e-full-goal">完整目標（2 分・狀態好時的標準目標）</label>
+      <input type="text" id="e-full-goal" placeholder="例如：跟讀 20 分鐘 + 整理筆記" />
+
+      <label for="e-full-mins">完整預計分鐘數</label>
+      <input type="number" id="e-full-mins" value="20" min="1" max="300" />
+
+      <label for="e-sprint-days">衝刺週期（Sprint Days）</label>
+      <select id="e-sprint-days">
+        <option value="14">14 天衝刺週期（推薦）</option>
+        <option value="21">21 天習慣養成週期</option>
+      </select>
+
+      <button id="edit-habit-save-btn" class="btn-primary" onclick="updateHabit()">儲存修改</button>
+      <p class="modal-hint">修改目標或分鐘數僅套用至未來的打卡紀錄，不影響既有歷史統計。</p>
+    </div>
+  </div>
+
   <!-- 補登過去日期彈窗 -->
   <div id="backfill-modal" class="modal-backdrop" onclick="if(event.target===this) closeBackfillModal()">
     <div class="modal-sheet">
@@ -535,6 +633,8 @@
     let missingGapItems = [];
     let selectedSkipReason = '';
     let activeBackfillHabit = null;
+    let editingHabitId = null;
+    let selectedStatsHabitId = 'all';
 
     function getLocalDateStr(offsetDays = 0) {
       const d = new Date();
@@ -665,13 +765,8 @@
         const habitLogs = logs.filter(l => l.habit_id === habit.id);
         const loggedDates = new Set(habitLogs.map(l => l.log_date));
 
-        let cursorDate;
-        if (habitLogs.length > 0) {
-          const lastLogDate = habitLogs[habitLogs.length - 1].log_date;
-          cursorDate = addDays(lastLogDate, 1);
-        } else {
-          cursorDate = habit.created_at.slice(0, 10);
-        }
+        let cursorDate = (habit.sprint_start_date || habit.created_at || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(cursorDate)) return;
 
         while (cursorDate <= yesterdayStr) {
           if (!loggedDates.has(cursorDate)) {
@@ -805,6 +900,7 @@
               </div>
               <div class="card-actions">
                 <button class="btn-mini" onclick="openBackfillModal('${habit.id}')">📅 補登過去</button>
+                <button class="btn-mini" onclick="openEditHabitModal('${habit.id}')">✏️ 編輯</button>
                 <button class="btn-mini" style="color:var(--text-sub);" onclick="archiveHabit('${habit.id}')">封存</button>
               </div>
             </div>
@@ -900,7 +996,7 @@
     }
 
     /* ==========================================
-       7. 新增與封存習慣
+       7. 新增、編輯與封存習慣
        ========================================== */
     function openHabitModal() {
       document.getElementById('habit-modal').classList.add('open');
@@ -908,6 +1004,85 @@
 
     function closeHabitModal() {
       document.getElementById('habit-modal').classList.remove('open');
+    }
+
+    function openEditHabitModal(habitId) {
+      const habit = habits.find(h => h.id === habitId);
+      if (!habit) return;
+      editingHabitId = habit.id;
+
+      document.getElementById('e-title').value = habit.title || '';
+      document.getElementById('e-sprint-start-date').value = (habit.sprint_start_date || habit.created_at || '').slice(0, 10);
+      document.getElementById('e-min-goal').value = habit.min_goal || '';
+      document.getElementById('e-min-mins').value = habit.min_mins ?? 3;
+      document.getElementById('e-full-goal').value = habit.full_goal || '';
+      document.getElementById('e-full-mins').value = habit.full_mins ?? 20;
+
+      const sprintSelect = document.getElementById('e-sprint-days');
+      const sprintVal = String(habit.sprint_days || 14);
+      if (![...sprintSelect.options].some(opt => opt.value === sprintVal)) {
+        const customOpt = document.createElement('option');
+        customOpt.value = sprintVal;
+        customOpt.textContent = `${sprintVal} 天衝刺週期`;
+        sprintSelect.appendChild(customOpt);
+      }
+      sprintSelect.value = sprintVal;
+
+      document.getElementById('edit-habit-modal').classList.add('open');
+    }
+
+    function closeEditHabitModal() {
+      editingHabitId = null;
+      document.getElementById('edit-habit-modal').classList.remove('open');
+    }
+
+    async function updateHabit() {
+      if (!editingHabitId) return;
+
+      const title = document.getElementById('e-title').value.trim();
+      const sprintStartDate = document.getElementById('e-sprint-start-date').value;
+      const minGoal = document.getElementById('e-min-goal').value.trim();
+      const fullGoal = document.getElementById('e-full-goal').value.trim();
+      const minMins = parseInt(document.getElementById('e-min-mins').value, 10);
+      const fullMins = parseInt(document.getElementById('e-full-mins').value, 10);
+      const sprintDays = parseInt(document.getElementById('e-sprint-days').value, 10) || 14;
+
+      if (!title || !sprintStartDate || !minGoal || !fullGoal) {
+        alert('請完整填寫習慣名稱、開始日期、微努力目標與完整目標');
+        return;
+      }
+      if (!Number.isInteger(minMins) || minMins < 1 || !Number.isInteger(fullMins) || fullMins < 1) {
+        alert('請輸入大於 0 的有效預計分鐘數');
+        return;
+      }
+
+      const btn = document.getElementById('edit-habit-save-btn');
+      btn.disabled = true;
+
+      // 歷史數據保護規則：僅更新 habits 欄位，絕不回溯修改或刪除 habit_logs
+      const { error } = await sb
+        .from('habits')
+        .update({
+          title,
+          sprint_start_date: sprintStartDate,
+          min_goal: minGoal,
+          min_mins: minMins,
+          full_goal: fullGoal,
+          full_mins: fullMins,
+          sprint_days: sprintDays
+        })
+        .eq('id', editingHabitId)
+        .eq('user_id', currentUser.id);
+
+      btn.disabled = false;
+
+      if (error) {
+        alert('更新失敗：' + error.message);
+        return;
+      }
+
+      closeEditHabitModal();
+      await loadAllData();
     }
 
     async function saveHabit() {
@@ -953,13 +1128,42 @@
     }
 
     /* ==========================================
-       8. 4B 進階數據統計看板渲染
+       8. 4B 進階數據統計看板渲染（支援依任務篩選）
        ========================================== */
+    function syncStatsFilterOptions() {
+      const selectEl = document.getElementById('stats-habit-filter');
+      if (!selectEl) return;
+
+      if (selectedStatsHabitId !== 'all' && !habits.some(h => h.id === selectedStatsHabitId)) {
+        selectedStatsHabitId = 'all';
+      }
+
+      selectEl.innerHTML = [
+        '<option value="all">全部習慣總覽</option>',
+        ...habits.map(h => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.title)}</option>`)
+      ].join('');
+      selectEl.value = selectedStatsHabitId;
+    }
+
+    function onStatsFilterChange(habitId) {
+      selectedStatsHabitId = habitId || 'all';
+      renderStatsMetrics();
+    }
+
     function renderStatsPage() {
-      const totalMins = logs.reduce((sum, l) => sum + (l.duration_mins || 0), 0);
+      syncStatsFilterOptions();
+      renderStatsMetrics();
+    }
+
+    function renderStatsMetrics() {
+      const isAll = selectedStatsHabitId === 'all';
+      const filteredLogs = isAll ? logs : logs.filter(l => l.habit_id === selectedStatsHabitId);
+      const filteredHabits = isAll ? habits : habits.filter(h => h.id === selectedStatsHabitId);
+
+      const totalMins = filteredLogs.reduce((sum, l) => sum + (l.duration_mins || 0), 0);
       document.getElementById('kpi-mins').textContent = totalMins;
 
-      const activeDates = [...new Set(logs.filter(l => l.completion_level > 0).map(l => l.log_date))].sort();
+      const activeDates = [...new Set(filteredLogs.filter(l => l.completion_level > 0).map(l => l.log_date))].sort();
       let maxStreak = 0, curStreak = 0, prevDate = null;
       activeDates.forEach(d => {
         if (prevDate && addDays(prevDate, 1) === d) {
@@ -972,17 +1176,18 @@
       });
       document.getElementById('kpi-streak').textContent = `${maxStreak} 天`;
 
-      if (habits.length > 0) {
+      if (filteredHabits.length > 0) {
         let totalTarget = 0, totalDone = 0;
-        habits.forEach(h => {
+        filteredHabits.forEach(h => {
           totalTarget += h.sprint_days;
-          const hLogs = logs.filter(l => l.habit_id === h.id);
+          const hLogs = filteredLogs.filter(l => l.habit_id === h.id);
           const earliest = hLogs.length > 0 ? hLogs[0].log_date : h.sprint_start_date;
           const effStart = earliest < h.sprint_start_date ? earliest : h.sprint_start_date;
-          const done = hLogs.filter(l => l.log_date >= effStart && l.completion_level > 0).length;
+          const sprintEnd = addDays(effStart, h.sprint_days - 1);
+          const done = hLogs.filter(l => l.log_date >= effStart && l.log_date <= sprintEnd && l.completion_level > 0).length;
           totalDone += Math.min(h.sprint_days, done);
         });
-        document.getElementById('kpi-rate').textContent = `${Math.round((totalDone / totalTarget) * 100)}%`;
+        document.getElementById('kpi-rate').textContent = totalTarget > 0 ? `${Math.round((totalDone / totalTarget) * 100)}%` : '0%';
       } else {
         document.getElementById('kpi-rate').textContent = '0%';
       }
@@ -991,7 +1196,7 @@
       let cellsHtml = '';
       for (let i = -29; i <= 0; i++) {
         const dStr = getLocalDateStr(i);
-        const dayLogs = logs.filter(l => l.log_date === dStr);
+        const dayLogs = filteredLogs.filter(l => l.log_date === dStr);
         let cls = 'heat-cell';
         if (dayLogs.length > 0) {
           const maxLv = Math.max(...dayLogs.map(l => l.completion_level));
@@ -1001,7 +1206,7 @@
       }
       heatEl.innerHTML = cellsHtml;
 
-      const skipLogs = logs.filter(l => l.completion_level === 0 && l.skip_reason);
+      const skipLogs = filteredLogs.filter(l => l.completion_level === 0 && l.skip_reason);
       const reasonEl = document.getElementById('reasons-chart');
       if (skipLogs.length === 0) {
         reasonEl.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">目前尚無中斷紀錄，繼續保持！</div>`;
