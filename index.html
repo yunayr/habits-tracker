@@ -46,12 +46,15 @@
       --surface-muted: #EFECE6;
       --text-main: #2F3432;
       --text-sub: #747B77;
-      --primary: #5B7065;       /* 鼠尾草綠 - 完整達標 */
+      --primary: #5B7065;       /* 鼠尾草綠 - 理想步調 */
       --primary-light: #E6ECE8;
-      --secondary: #8FA69B;     /* 淺灰綠 - 微努力達標 */
+      --secondary: #8FA69B;     /* 淺灰綠 - 舒緩步調 */
       --secondary-light: #F0F4F2;
-      --accent: #C88A65;        /* 暖陶土 - 中斷/提醒 */
+      --accent: #C88A65;        /* 暖陶土 - 重啟引導 */
       --accent-light: #F9EFE9;
+      --skip: #C2CDD6;          /* 莫蘭迪霧霾藍 - 中斷已標記 */
+      --skip-dark: #637789;     /* 霧霾藍深字色 */
+      --skip-light: #F0F4F7;    /* 霧霾藍淺底色 */
       --border: #E4E0D8;
       --radius: 16px;
       --shadow: 0 4px 20px rgba(47, 52, 50, 0.04);
@@ -80,9 +83,55 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
+      gap: 10px;
     }
     .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--primary); }
-    .date-badge { font-size: 13px; color: var(--text-sub); background: var(--surface-muted); padding: 4px 10px; border-radius: 20px; }
+    .user-greeting-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      padding: 2px 0 0;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s ease;
+    }
+    .user-greeting-btn:hover { color: var(--primary); }
+    .user-greeting-edit { font-size: 11px; opacity: 0.7; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .date-badge { font-size: 12px; color: var(--text-sub); background: var(--surface-muted); padding: 4px 10px; border-radius: 20px; }
+    .icon-help-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+    .icon-help-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
 
     /* 卡片元件 */
     .card {
@@ -131,6 +180,115 @@
     }
     .progress-fill-full { background: var(--primary); height: 100%; transition: width 0.3s ease; }
     .progress-fill-min { background: var(--secondary); height: 100%; transition: width 0.3s ease; }
+
+    /* 最近 7 天迷你階梯條圖（可點擊展開 30 天熱力圖） */
+    .mini-stair-wrap {
+      background: #FAF9F6;
+      border: 1px solid #ECE8E0;
+      border-radius: 12px;
+      padding: 9px 12px 8px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .mini-stair-wrap:hover {
+      border-color: #D4CFC5;
+      background: #F6F4EF;
+    }
+    .mini-stair-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .mini-stair-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    .mini-stair-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+    }
+    .mini-stair-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-stair-track {
+      width: 100%;
+      height: 30px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .mini-stair-bar {
+      width: 100%;
+      max-width: 28px;
+      border-radius: 4px 4px 2px 2px;
+      transform-origin: bottom center;
+      transition: height 0.28s ease, background-color 0.25s ease;
+    }
+    .stair-lv-2 { height: 28px; background: #4D6659; }
+    .stair-lv-1 { height: 15px; background: #9BB5A8; }
+    .stair-lv-0 { height: 6px; background: var(--skip); border-radius: 3px; }
+    .stair-lv-none { height: 3px; background: #E3DFD7; border-radius: 2px; }
+
+    .stair-pop {
+      animation: stairRise 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes stairRise {
+      0% { transform: scaleY(0.15); opacity: 0.65; }
+      70% { transform: scaleY(1.08); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .mini-stair-day {
+      font-size: 10px;
+      color: #9A9E9B;
+      line-height: 1;
+    }
+    .mini-stair-day.is-today {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* 卡片內收合式 30 天完整熱力圖 */
+    .card-heatmap-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s ease, opacity 0.22s ease, margin-top 0.25s ease;
+      margin-top: 0;
+    }
+    .card-heatmap-collapse.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 12px;
+    }
+    .card-heatmap-inner {
+      overflow: hidden;
+    }
+    .card-heatmap-body {
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .card-heatmap-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
 
     /* 雙軌打卡按鈕區 */
     .checkin-grid {
@@ -325,10 +483,63 @@
       border-radius: 5px;
       background: var(--surface-muted);
       position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .heat-0 { background: #EED8CC; } /* 中斷已標記 */
-    .heat-1 { background: #9BB5A8; } /* 微努力達標 */
-    .heat-2 { background: #4D6659; } /* 完整達標 */
+    .heat-cell:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2px rgba(91, 112, 101, 0.35);
+      z-index: 2;
+    }
+    .heat-cell.selected {
+      box-shadow: 0 0 0 2px var(--primary);
+      z-index: 2;
+    }
+    .heat-0 { background: var(--skip); }  /* 中斷已標記（莫蘭迪霧霾藍） */
+    .heat-1 { background: #9BB5A8; }      /* 舒緩步調 */
+    .heat-2 { background: #4D6659; }      /* 理想步調 */
+
+    .heatmap-detail {
+      margin-top: 9px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #FAF9F6;
+      border: 1px solid #ECE8E0;
+      font-size: 12px;
+      color: var(--text-sub);
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      line-height: 1.4;
+    }
+    .heatmap-detail.has-selection {
+      color: var(--text-main);
+      background: #F4F6F5;
+      border-color: #DCE3DF;
+    }
+
+    /* 桌機 Hover 浮動 Tooltip */
+    .heat-tooltip {
+      position: fixed;
+      z-index: 220;
+      pointer-events: none;
+      background: rgba(42, 47, 45, 0.94);
+      color: #FFFFFF;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      max-width: 240px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      white-space: normal;
+    }
+    .heat-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     .legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-sub); margin-top: 10px; flex-wrap: wrap; }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
@@ -337,8 +548,185 @@
     /* 中斷原因長條圖 */
     .bar-row { margin-bottom: 10px; }
     .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-    .bar-bg { height: 8px; background: var(--surface-muted); border-radius: 99px; overflow: hidden; }
-    .bar-val { height: 100%; background: var(--accent); border-radius: 99px; }
+    .bar-bg { height: 8px; background: #F1EFEA; border-radius: 99px; overflow: hidden; }
+    .bar-val { height: 100%; background: var(--skip); border-radius: 99px; transition: width 0.3s ease; }
+
+    /* 數據看板：各習慣近 7 天步調與溫柔提醒 */
+    .habit-stat-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--surface-muted);
+    }
+    .habit-stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .habit-stat-row:first-child { padding-top: 2px; }
+    .habit-stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .habit-stat-name { font-weight: 600; color: var(--text-main); }
+    .habit-stat-rate { font-size: 12px; color: var(--text-sub); white-space: nowrap; }
+    .gentle-reminder {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--skip-light);
+      border: 1px solid #DAE3EA;
+      color: #536675;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* 3 步驟動態填空式新增引導 */
+    .wizard-steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .wizard-step-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-muted);
+      transition: background-color 0.25s ease;
+    }
+    .wizard-step-bar.active { background: var(--primary); }
+    .wizard-step-bar.done { background: var(--secondary); }
+    .wizard-step-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .wizard-prompt {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 0 0 6px;
+      line-height: 1.45;
+    }
+    .wizard-highlight {
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .wizard-subhint {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+    .wizard-divider {
+      border-top: 1px solid var(--surface-muted);
+      margin: 14px 0 12px;
+      padding-top: 12px;
+    }
+    .wizard-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .wizard-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .wizard-actions .btn-ghost {
+      padding: 11px 14px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    /* 新手引導與置中彈窗 */
+    .modal-backdrop.center-modal {
+      align-items: center;
+      padding: 18px;
+    }
+    .onboarding-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 24px 22px 22px;
+      position: relative;
+      box-shadow: 0 16px 40px rgba(30, 34, 32, 0.16);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .onboarding-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .onboarding-close:hover {
+      color: var(--text-main);
+      border-color: #CFCAC0;
+    }
+    .onboarding-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 28px 8px 0;
+    }
+    .onboarding-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 18px;
+      line-height: 1.6;
+    }
+    .onboarding-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .onboarding-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #FAF9F6;
+      border: 1px solid #ECE8E0;
+    }
+    .onboarding-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .onboarding-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+    .onboarding-item-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
 
     /* 底部導覽列 */
     nav.bottom-nav {
@@ -401,7 +789,7 @@
   <div id="auth-view" class="container hidden">
     <div style="margin-top: 36px; margin-bottom: 28px; text-align: center;">
       <div class="brand" style="font-size: 26px;">SlowStep</div>
-      <p style="color: var(--text-sub); font-size: 14px; margin-top: 6px;">雙軌達標・無痛重啟的微習慣衝刺追蹤</p>
+      <p style="color: var(--text-sub); font-size: 14px; margin-top: 6px;">舒緩與理想雙軌步調・無痛重啟的習慣追蹤</p>
     </div>
 
     <div class="card">
@@ -410,10 +798,15 @@
         <button id="tab-signup" class="btn-ghost" style="flex:1;" onclick="switchAuthMode('signup')">註冊新帳號</button>
       </div>
 
-      <label>電子信箱 Email</label>
+      <div id="auth-nickname-wrap" class="hidden">
+        <label for="auth-nickname">暱稱（選填，留空將以 Email 前綴顯示）</label>
+        <input type="text" id="auth-nickname" placeholder="例如：小步、Alex" maxlength="24" autocomplete="nickname" />
+      </div>
+
+      <label for="auth-email">電子信箱 Email</label>
       <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" />
 
-      <label>密碼（至少 6 碼）</label>
+      <label for="auth-password">密碼（至少 6 碼）</label>
       <input type="password" id="auth-password" placeholder="••••••" autocomplete="current-password" />
 
       <div id="auth-error" class="error-msg hidden"></div>
@@ -427,10 +820,14 @@
     <header>
       <div>
         <div class="brand">SlowStep</div>
-        <div id="user-email-display" style="font-size: 11px; color: var(--text-sub);"></div>
+        <button type="button" id="user-greeting-btn" class="user-greeting-btn" onclick="openProfileModal()" title="點擊設定或修改暱稱">
+          <span id="user-greeting-text">Hi</span>
+          <span class="user-greeting-edit" aria-hidden="true">✎</span>
+        </button>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div class="header-actions">
         <span id="today-label" class="date-badge"></span>
+        <button type="button" class="icon-help-btn" onclick="openOnboardingModal()" title="使用說明" aria-label="開啟使用說明">?</button>
         <button class="btn-ghost" onclick="handleLogout()">登出</button>
       </div>
     </header>
@@ -449,7 +846,7 @@
           <button type="button" class="chip" onclick="selectReason(this, '心情低落')">心情低落</button>
         </div>
         <input type="text" id="custom-reason" placeholder="或輸入其他原因（選填）..." style="margin-bottom:10px; font-size:13px;" />
-        <button class="btn-primary" style="background: var(--accent);" onclick="submitBatchRecovery()">完成標記並進入今日 3 分鐘重啟</button>
+        <button class="btn-primary" style="background: var(--accent);" onclick="submitBatchRecovery()">完成標記並用舒緩步調重啟</button>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -488,14 +885,20 @@
 
       <div class="card">
         <div style="font-size:15px; font-weight:600; margin-bottom:4px;">近 30 天執行熱力圖</div>
-        <div style="font-size:12px; color:var(--text-sub);">微努力與完整達標皆視為延續不斷線</div>
+        <div style="font-size:12px; color:var(--text-sub);">舒緩步調與理想步調皆視為延續不斷鏈</div>
         <div id="heatmap-grid" class="heatmap-grid"></div>
+        <div id="stats-heatmap-detail" class="heatmap-detail">點擊或懸停日期格子查看當日狀態</div>
         <div class="legend">
           <span><i class="dot" style="background:var(--surface-muted)"></i>無紀錄</span>
-          <span><i class="dot" style="background:#EED8CC"></i>中斷已標記</span>
-          <span><i class="dot" style="background:#9BB5A8"></i>微努力(1分)</span>
-          <span><i class="dot" style="background:#4D6659"></i>完整(2分)</span>
+          <span><i class="dot" style="background:#C2CDD6"></i>中斷已標記</span>
+          <span><i class="dot" style="background:#9BB5A8"></i>舒緩步調</span>
+          <span><i class="dot" style="background:#4D6659"></i>理想步調</span>
         </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px; font-weight:600; margin-bottom:6px;">各習慣近期步調（近 7 天）</div>
+        <div id="habit-recent-stats"></div>
       </div>
 
       <div class="card">
@@ -511,36 +914,78 @@
     <button id="nav-stats" class="nav-item" onclick="switchPage('stats')">數據看板</button>
   </nav>
 
-  <!-- 新增習慣彈窗 -->
+  <!-- 新增習慣彈窗（3 步驟動態填空式引導） -->
   <div id="habit-modal" class="modal-backdrop" onclick="if(event.target===this) closeHabitModal()">
     <div class="modal-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 style="margin:0; font-size:17px;">建立微習慣</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0; font-size:17px;">建立新習慣</h3>
         <button class="btn-ghost" onclick="closeHabitModal()">關閉</button>
       </div>
 
-      <label>習慣名稱</label>
-      <input type="text" id="h-title" placeholder="例如：每日英語微學習" />
+      <div class="wizard-steps" aria-hidden="true">
+        <div id="wizard-bar-1" class="wizard-step-bar active"></div>
+        <div id="wizard-bar-2" class="wizard-step-bar"></div>
+        <div id="wizard-bar-3" class="wizard-step-bar"></div>
+      </div>
 
-      <label>微努力目標（1 分・忙累時只要做這個就不算中斷）</label>
-      <input type="text" id="h-min-goal" placeholder="例如：聽 3 分鐘英文 Podcast / 看 3 個單字" />
+      <!-- 步驟 1 -->
+      <div id="wizard-step-1">
+        <span class="wizard-step-tag">步驟 1 / 3</span>
+        <p class="wizard-prompt">你最想養成的習慣是什麼？</p>
+        <p class="wizard-subhint">寫下一個簡短、直覺的習慣名稱，等等我們一起幫它設計兩種步調。</p>
+        <label for="h-title">習慣名稱</label>
+        <input type="text" id="h-title" placeholder="例如：早睡、英文學習、飯後散步、每日閱讀" onkeydown="handleWizardEnter(event, 1)" />
+        <div class="wizard-actions">
+          <button type="button" class="btn-primary" onclick="nextWizardStep()">下一步 →</button>
+        </div>
+      </div>
 
-      <label>微努力預計分鐘數</label>
-      <input type="number" id="h-min-mins" value="3" min="1" max="120" />
+      <!-- 步驟 2 -->
+      <div id="wizard-step-2" class="hidden">
+        <span class="wizard-step-tag">步驟 2 / 3・理想步調</span>
+        <p class="wizard-prompt">太好了！狀態最好時，你<strong>理想步調</strong>的 <span id="wizard-step2-title" class="wizard-highlight"></span> 具體是怎麼做？</p>
+        <p class="wizard-subhint">寫下你在時間與精力充裕時，最期待自己完成的標準版本。</p>
+        <label for="h-full-goal">理想步調內容</label>
+        <input type="text" id="h-full-goal" placeholder="例如：晚上 11:30 前關燈就寢、跟讀英文 20 分鐘並做筆記" onkeydown="handleWizardEnter(event, 2)" />
+        <label for="h-full-mins">預估分鐘數</label>
+        <input type="number" id="h-full-mins" value="20" min="1" max="300" onkeydown="handleWizardEnter(event, 2)" />
+        <div class="wizard-actions">
+          <button type="button" class="btn-ghost" onclick="prevWizardStep()">← 上一步</button>
+          <button type="button" class="btn-primary" onclick="nextWizardStep()">下一步 →</button>
+        </div>
+      </div>
 
-      <label>完整目標（2 分・狀態好時的標準目標）</label>
-      <input type="text" id="h-full-goal" placeholder="例如：跟讀 20 分鐘 + 整理筆記" />
+      <!-- 步驟 3 -->
+      <div id="wizard-step-3" class="hidden">
+        <span class="wizard-step-tag">步驟 3 / 3・舒緩步調</span>
+        <p class="wizard-prompt">如果今天真的超累，有沒有一個 2～5 分鐘就能完成的<strong>舒緩步調</strong>版？</p>
+        <p class="wizard-subhint">給 <span id="wizard-step3-title" class="wizard-highlight"></span> 一個超低門檻的備案，忙累時完成它就算延續不斷鏈。</p>
+        <label for="h-min-goal">舒緩步調內容</label>
+        <input type="text" id="h-min-goal" placeholder="例如：12:00 前放下手機躺平、聽 3 分鐘英文 Podcast" />
+        <label for="h-min-mins">預估分鐘數</label>
+        <input type="number" id="h-min-mins" value="3" min="1" max="120" />
 
-      <label>完整預計分鐘數</label>
-      <input type="number" id="h-full-mins" value="20" min="1" max="300" />
+        <div class="wizard-divider">
+          <div class="wizard-row-2">
+            <div>
+              <label for="h-sprint-days">衝刺週期</label>
+              <select id="h-sprint-days">
+                <option value="14">14 天衝刺（推薦）</option>
+                <option value="21">21 天習慣養成</option>
+              </select>
+            </div>
+            <div>
+              <label for="h-sprint-start-date">開始日期</label>
+              <input type="date" id="h-sprint-start-date" />
+            </div>
+          </div>
+        </div>
 
-      <label>衝刺週期（Sprint Days）</label>
-      <select id="h-sprint-days">
-        <option value="14">14 天衝刺週期（推薦）</option>
-        <option value="21">21 天習慣養成週期</option>
-      </select>
-
-      <button class="btn-primary" onclick="saveHabit()">儲存習慣</button>
+        <div class="wizard-actions">
+          <button type="button" class="btn-ghost" onclick="prevWizardStep()">← 上一步</button>
+          <button type="button" id="create-habit-save-btn" class="btn-primary" onclick="saveHabit()">完成並建立習慣</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -558,16 +1003,16 @@
       <label for="e-sprint-start-date">開始日期</label>
       <input type="date" id="e-sprint-start-date" />
 
-      <label for="e-min-goal">微努力目標（1 分・忙累時只要做這個就不算中斷）</label>
+      <label for="e-min-goal">舒緩步調目標（忙累時的低門檻版本，完成即算延續不斷鏈）</label>
       <input type="text" id="e-min-goal" placeholder="例如：聽 3 分鐘英文 Podcast / 看 3 個單字" />
 
-      <label for="e-min-mins">微努力預計分鐘數</label>
+      <label for="e-min-mins">舒緩步調預計分鐘數</label>
       <input type="number" id="e-min-mins" value="3" min="1" max="120" />
 
-      <label for="e-full-goal">完整目標（2 分・狀態好時的標準目標）</label>
+      <label for="e-full-goal">理想步調目標（狀態良好時的標準執行版本）</label>
       <input type="text" id="e-full-goal" placeholder="例如：跟讀 20 分鐘 + 整理筆記" />
 
-      <label for="e-full-mins">完整預計分鐘數</label>
+      <label for="e-full-mins">理想步調預計分鐘數</label>
       <input type="number" id="e-full-mins" value="20" min="1" max="300" />
 
       <label for="e-sprint-days">衝刺週期（Sprint Days）</label>
@@ -577,7 +1022,7 @@
       </select>
 
       <button id="edit-habit-save-btn" class="btn-primary" onclick="updateHabit()">儲存修改</button>
-      <p class="modal-hint">修改目標或分鐘數僅套用至未來的打卡紀錄，不影響既有歷史統計。</p>
+      <p class="modal-hint">修改名稱、目標內容或預估分鐘數僅套用至未來打卡，不會回溯改動或重算既有歷史紀錄與圖表顏色。</p>
     </div>
   </div>
 
@@ -592,27 +1037,82 @@
         <button class="btn-ghost" onclick="closeBackfillModal()">關閉</button>
       </div>
 
-      <label>選擇要補登的日期（限過去日期）</label>
+      <label for="bf-date">選擇要補登的日期（限過去日期）</label>
       <input type="date" id="bf-date" onchange="updateBackfillStatusPreview()" />
 
       <div id="bf-current-status" class="backfill-status-box"></div>
 
-      <label style="margin-bottom:8px;">選擇該日實際達成等級（將覆蓋原紀錄）</label>
+      <label style="margin-bottom:8px;">選擇該日實際完成的步調（將覆蓋原紀錄）</label>
       <div class="checkin-grid">
         <button type="button" class="btn-track btn-min" onclick="submitBackfill(1)">
-          <span class="tier">補登：今天也努力了！（1分）</span>
+          <span class="tier">補登：舒緩步調</span>
           <span id="bf-min-goal" class="goal-text"></span>
           <span id="bf-min-mins" class="mins-text"></span>
         </button>
 
         <button type="button" class="btn-track btn-full" onclick="submitBackfill(2)">
-          <span class="tier">補登：完整達標（2分）</span>
+          <span class="tier">補登：理想步調</span>
           <span id="bf-full-goal" class="goal-text"></span>
           <span id="bf-full-mins" class="mins-text"></span>
         </button>
       </div>
     </div>
   </div>
+
+  <!-- 個人設定（暱稱修改）彈窗 -->
+  <div id="profile-modal" class="modal-backdrop center-modal" onclick="if(event.target===this) closeProfileModal()">
+    <div class="onboarding-sheet" style="max-width: 400px;">
+      <button type="button" class="onboarding-close" onclick="closeProfileModal()" aria-label="關閉">×</button>
+      <h3 style="margin:0 28px 6px 0; font-size:17px;">設定顯示暱稱</h3>
+      <p id="profile-email-note" style="font-size:12px; color:var(--text-sub); margin:0 0 14px;"></p>
+
+      <label for="profile-nickname-input">暱稱（選填，留空則顯示 Email 前綴）</label>
+      <input type="text" id="profile-nickname-input" placeholder="輸入想被稱呼的暱稱" maxlength="24" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNickname();}" />
+
+      <div id="profile-error" class="error-msg hidden"></div>
+      <button type="button" id="profile-save-btn" class="btn-primary" onclick="saveNickname()">儲存暱稱</button>
+    </div>
+  </div>
+
+  <!-- 首次登入新手引導彈窗（Onboarding Modal） -->
+  <div id="onboarding-modal" class="modal-backdrop center-modal" onclick="if(event.target===this) closeOnboardingModal(true)">
+    <div class="onboarding-sheet" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+      <button type="button" class="onboarding-close" onclick="closeOnboardingModal(true)" title="略過" aria-label="略過新手引導">×</button>
+      <h2 id="onboarding-title" class="onboarding-title">歡迎來到 SlowStep 👋</h2>
+      <p class="onboarding-sub">把《原子習慣》的「兩分鐘法則」與「不斷鏈原則」化為日常節奏，不求每天完美，只要持續往前走。</p>
+
+      <div class="onboarding-list">
+        <div class="onboarding-item">
+          <span class="onboarding-swatch" style="background:#9BB5A8;"></span>
+          <div>
+            <div class="onboarding-item-title">舒緩步調</div>
+            <div class="onboarding-item-desc">忙碌或疲憊時的低門檻版本（約 2～5 分鐘），完成即算延續不斷鏈。</div>
+          </div>
+        </div>
+
+        <div class="onboarding-item">
+          <span class="onboarding-swatch" style="background:#4D6659;"></span>
+          <div>
+            <div class="onboarding-item-title">理想步調</div>
+            <div class="onboarding-item-desc">狀態良好時的完整執行版本，穩穩累積成就感。</div>
+          </div>
+        </div>
+
+        <div class="onboarding-item">
+          <span class="onboarding-swatch" style="background:#C2CDD6;"></span>
+          <div>
+            <div class="onboarding-item-title">中斷紀錄</div>
+            <div class="onboarding-item-desc">偶爾休息沒關係，記下原因有助於找出盲點、調整步調。</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="closeOnboardingModal(true)">開始我的第一個習慣</button>
+    </div>
+  </div>
+
+  <!-- 桌機熱力圖懸停浮動 Tooltip -->
+  <div id="heat-tooltip" class="heat-tooltip" role="tooltip"></div>
 
   <script>
     /* ==========================================
@@ -627,6 +1127,8 @@
        2. 全域狀態與日期工具
        ========================================== */
     let currentUser = null;
+    let initializedUserId = null;
+    let onboardingCheckedForUser = null;
     let authMode = 'login';
     let habits = [];
     let logs = [];
@@ -635,6 +1137,9 @@
     let activeBackfillHabit = null;
     let editingHabitId = null;
     let selectedStatsHabitId = 'all';
+    let expandedHeatmapHabitIds = new Set();
+    let lastCheckInAnim = null;
+    let habitWizardStep = 1;
 
     function getLocalDateStr(offsetDays = 0) {
       const d = new Date();
@@ -652,8 +1157,37 @@
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
+    function diffDaysInclusive(startStr, endStr) {
+      const [y1, m1, d1] = startStr.split('-').map(Number);
+      const [y2, m2, d2] = endStr.split('-').map(Number);
+      const dt1 = new Date(y1, m1 - 1, d1);
+      const dt2 = new Date(y2, m2 - 1, d2);
+      return Math.round((dt2 - dt1) / 86400000) + 1;
+    }
+
+    function formatShortDayLabel(dateStr, todayStr) {
+      if (dateStr === todayStr) return '今日';
+      const [, m, d] = dateStr.split('-');
+      return `${Number(m)}/${Number(d)}`;
+    }
+
+    function getDisplayName(user) {
+      const metaName = (user?.user_metadata?.display_name || '').trim();
+      if (metaName) return metaName;
+      const email = user?.email || '';
+      if (email.includes('@')) return email.split('@')[0];
+      return email || '朋友';
+    }
+
+    function updateUserGreeting() {
+      const el = document.getElementById('user-greeting-text');
+      if (el && currentUser) {
+        el.textContent = `Hi, ${getDisplayName(currentUser)}`;
+      }
+    }
+
     /* ==========================================
-       3. 驗證與初始化流程
+       3. 驗證、暱稱與新手引導流程
        ========================================== */
     async function init() {
       document.getElementById('today-label').textContent = getLocalDateStr(0);
@@ -663,6 +1197,8 @@
         return;
       }
 
+      window.addEventListener('scroll', hideHeatTooltip, { passive: true });
+
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
         onSignedIn(session.user);
@@ -670,26 +1206,49 @@
         showAuthView();
       }
 
-      sb.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) onSignedIn(session.user);
-        else showAuthView();
+      sb.auth.onAuthStateChange((event, session) => {
+        if (!session?.user) {
+          showAuthView();
+          return;
+        }
+        if (event === 'USER_UPDATED') {
+          currentUser = session.user;
+          updateUserGreeting();
+          return;
+        }
+        onSignedIn(session.user);
       });
     }
 
     function showAuthView() {
       currentUser = null;
+      initializedUserId = null;
+      onboardingCheckedForUser = null;
+      expandedHeatmapHabitIds.clear();
       document.getElementById('auth-view').classList.remove('hidden');
       document.getElementById('app-view').classList.add('hidden');
       document.getElementById('bottom-nav').classList.add('hidden');
+      closeOnboardingModal(false);
+      closeProfileModal();
     }
 
     async function onSignedIn(user) {
+      const isNewUserSession = initializedUserId !== user.id;
       currentUser = user;
       document.getElementById('auth-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
       document.getElementById('bottom-nav').classList.remove('hidden');
-      document.getElementById('user-email-display').textContent = user.email;
-      await loadAllData();
+      updateUserGreeting();
+
+      if (isNewUserSession) {
+        initializedUserId = user.id;
+        await loadAllData();
+      }
+
+      if (onboardingCheckedForUser !== user.id) {
+        onboardingCheckedForUser = user.id;
+        maybeShowOnboarding(user);
+      }
     }
 
     function switchAuthMode(mode) {
@@ -697,6 +1256,7 @@
       const isLogin = mode === 'login';
       document.getElementById('tab-login').className = isLogin ? 'btn-primary' : 'btn-ghost';
       document.getElementById('tab-signup').className = !isLogin ? 'btn-primary' : 'btn-ghost';
+      document.getElementById('auth-nickname-wrap').classList.toggle('hidden', isLogin);
       document.getElementById('auth-submit-btn').textContent = isLogin ? '登入帳號' : '註冊並開始使用';
       document.getElementById('auth-error').classList.add('hidden');
     }
@@ -704,6 +1264,7 @@
     async function handleAuth() {
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
+      const nickname = document.getElementById('auth-nickname').value.trim();
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
 
@@ -716,19 +1277,102 @@
       const btn = document.getElementById('auth-submit-btn');
       btn.disabled = true;
 
-      const { error } = authMode === 'login'
-        ? await sb.auth.signInWithPassword({ email, password })
-        : await sb.auth.signUp({ email, password });
+      let result;
+      if (authMode === 'login') {
+        result = await sb.auth.signInWithPassword({ email, password });
+      } else {
+        const signUpPayload = { email, password };
+        if (nickname) {
+          signUpPayload.options = { data: { display_name: nickname } };
+        }
+        result = await sb.auth.signUp(signUpPayload);
+      }
 
       btn.disabled = false;
-      if (error) {
-        errEl.textContent = error.message;
+      if (result.error) {
+        errEl.textContent = result.error.message;
         errEl.classList.remove('hidden');
       }
     }
 
     async function handleLogout() {
       await sb.auth.signOut();
+    }
+
+    /* 暱稱設定彈窗 */
+    function openProfileModal() {
+      if (!currentUser) return;
+      document.getElementById('profile-email-note').textContent = `目前帳號：${currentUser.email || ''}`;
+      document.getElementById('profile-nickname-input').value = (currentUser.user_metadata?.display_name || '').trim();
+      document.getElementById('profile-error').classList.add('hidden');
+      document.getElementById('profile-modal').classList.add('open');
+      setTimeout(() => document.getElementById('profile-nickname-input')?.focus(), 80);
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.remove('open');
+    }
+
+    async function saveNickname() {
+      if (!currentUser) return;
+      const newName = document.getElementById('profile-nickname-input').value.trim();
+      const errEl = document.getElementById('profile-error');
+      const btn = document.getElementById('profile-save-btn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+
+      const { data, error } = await sb.auth.updateUser({
+        data: { display_name: newName }
+      });
+
+      btn.disabled = false;
+      if (error) {
+        errEl.textContent = '更新失敗：' + error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (data?.user) {
+        currentUser = data.user;
+      }
+      updateUserGreeting();
+      closeProfileModal();
+    }
+
+    /* 首次登入新手引導彈窗 */
+    function getOnboardingStorageKey(userId) {
+      return `slowstep_onboarding_seen_${userId}`;
+    }
+
+    function hasSeenOnboarding(user) {
+      if (!user) return true;
+      if (user.user_metadata?.has_seen_onboarding === true) return true;
+      try {
+        return localStorage.getItem(getOnboardingStorageKey(user.id)) === 'true';
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function maybeShowOnboarding(user) {
+      if (!hasSeenOnboarding(user)) {
+        openOnboardingModal();
+      }
+    }
+
+    function openOnboardingModal() {
+      document.getElementById('onboarding-modal').classList.add('open');
+    }
+
+    function closeOnboardingModal(markSeen = true) {
+      document.getElementById('onboarding-modal').classList.remove('open');
+      if (markSeen && currentUser) {
+        try {
+          localStorage.setItem(getOnboardingStorageKey(currentUser.id), 'true');
+        } catch (_e) {}
+        if (currentUser.user_metadata?.has_seen_onboarding !== true) {
+          sb.auth.updateUser({ data: { has_seen_onboarding: true } }).catch(() => {});
+        }
+      }
     }
 
     /* ==========================================
@@ -825,8 +1469,179 @@
     }
 
     /* ==========================================
-       5. 今日打卡與 2A Sprint 進度渲染
+       5. 共用熱力圖渲染與 Hover / Tap 互動
        ========================================== */
+    function describeHeatmapDay(dStr, dayLogs, isAllMode) {
+      if (!dayLogs || dayLogs.length === 0) {
+        return { levelClass: '', summaryText: `${dStr}｜無紀錄` };
+      }
+
+      if (!isAllMode) {
+        const log = dayLogs[0];
+        if (log.completion_level === 2) {
+          return {
+            levelClass: 'heat-2',
+            summaryText: `${dStr}｜理想步調${log.duration_mins ? `（${log.duration_mins} 分鐘）` : ''}`
+          };
+        }
+        if (log.completion_level === 1) {
+          return {
+            levelClass: 'heat-1',
+            summaryText: `${dStr}｜舒緩步調${log.duration_mins ? `（${log.duration_mins} 分鐘）` : ''}`
+          };
+        }
+        return {
+          levelClass: 'heat-0',
+          summaryText: `${dStr}｜中斷紀錄（原因：${log.skip_reason || '未填原因'}）`
+        };
+      }
+
+      const maxLv = Math.max(...dayLogs.map(l => l.completion_level));
+      const idealCount = dayLogs.filter(l => l.completion_level === 2).length;
+      const gentleCount = dayLogs.filter(l => l.completion_level === 1).length;
+      const skipLogs = dayLogs.filter(l => l.completion_level === 0);
+
+      const parts = [];
+      if (idealCount > 0) parts.push(`理想步調 ${idealCount} 項`);
+      if (gentleCount > 0) parts.push(`舒緩步調 ${gentleCount} 項`);
+      if (skipLogs.length > 0) {
+        const reasons = [...new Set(skipLogs.map(l => l.skip_reason || '未填原因'))].join('、');
+        parts.push(`中斷 ${skipLogs.length} 項（原因：${reasons}）`);
+      }
+
+      return {
+        levelClass: `heat-${maxLv}`,
+        summaryText: `${dStr}｜${parts.join('・')}`
+      };
+    }
+
+    function buildHeatmapCellsHtml(targetLogs, detailBoxId, isAllMode) {
+      let cellsHtml = '';
+      for (let i = -29; i <= 0; i++) {
+        const dStr = getLocalDateStr(i);
+        const dayLogs = targetLogs.filter(l => l.log_date === dStr);
+        const { levelClass, summaryText } = describeHeatmapDay(dStr, dayLogs, isAllMode);
+        const cls = levelClass ? `heat-cell ${levelClass}` : 'heat-cell';
+        cellsHtml += `<div class="${cls}" tabindex="0" role="button" aria-label="${escapeHtml(summaryText)}" data-detail="${escapeHtml(summaryText)}" data-target="${escapeHtml(detailBoxId)}" onmouseenter="onHeatCellEnter(this)" onmouseleave="hideHeatTooltip()" onclick="onHeatCellClick(this)"></div>`;
+      }
+      return cellsHtml;
+    }
+
+    function onHeatCellEnter(el) {
+      if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+      const tooltip = document.getElementById('heat-tooltip');
+      if (!tooltip) return;
+      tooltip.textContent = el.dataset.detail || '';
+      tooltip.classList.add('visible');
+
+      const rect = el.getBoundingClientRect();
+      const tipRect = tooltip.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - tipRect.width / 2;
+      left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, left));
+      let top = rect.top - tipRect.height - 8;
+      if (top < 8) top = rect.bottom + 8;
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function hideHeatTooltip() {
+      const tooltip = document.getElementById('heat-tooltip');
+      if (tooltip) tooltip.classList.remove('visible');
+    }
+
+    function onHeatCellClick(el) {
+      const grid = el.closest('.heatmap-grid');
+      if (grid) {
+        grid.querySelectorAll('.heat-cell.selected').forEach(c => c.classList.remove('selected'));
+      }
+      el.classList.add('selected');
+
+      const targetId = el.dataset.target;
+      const detailBox = targetId ? document.getElementById(targetId) : null;
+      if (detailBox) {
+        detailBox.textContent = el.dataset.detail || '';
+        detailBox.classList.add('has-selection');
+      }
+    }
+
+    /* ==========================================
+       6. 今日打卡、迷你階梯條圖與收合熱力圖
+       ========================================== */
+    function renderMiniStairChart(habit, habitLogs, todayStr, isExpanded) {
+      let colsHtml = '';
+      for (let i = -6; i <= 0; i++) {
+        const dStr = getLocalDateStr(i);
+        const dayLog = habitLogs.find(l => l.log_date === dStr);
+        let lvClass = 'stair-lv-none';
+        let statusLabel = '無紀錄';
+
+        if (dayLog) {
+          if (dayLog.completion_level === 2) {
+            lvClass = 'stair-lv-2';
+            statusLabel = '理想步調';
+          } else if (dayLog.completion_level === 1) {
+            lvClass = 'stair-lv-1';
+            statusLabel = '舒緩步調';
+          } else {
+            lvClass = 'stair-lv-0';
+            statusLabel = `中斷紀錄（${dayLog.skip_reason || '未填原因'}）`;
+          }
+        }
+
+        const shouldPop = Boolean(
+          lastCheckInAnim &&
+          lastCheckInAnim.habitId === habit.id &&
+          lastCheckInAnim.dateStr === dStr &&
+          dayLog &&
+          dayLog.completion_level > 0
+        );
+        const dayLabel = formatShortDayLabel(dStr, todayStr);
+        const isToday = dStr === todayStr;
+
+        colsHtml += `
+          <div class="mini-stair-col" title="${escapeHtml(`${dStr}｜${statusLabel}`)}">
+            <div class="mini-stair-track">
+              <div class="mini-stair-bar ${lvClass}${shouldPop ? ' stair-pop' : ''}"></div>
+            </div>
+            <span class="mini-stair-day${isToday ? ' is-today' : ''}">${dayLabel}</span>
+          </div>`;
+      }
+
+      return `
+        <div class="mini-stair-wrap" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}"
+          onclick="toggleHabitHeatmap('${habit.id}')"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleHabitHeatmap('${habit.id}');}">
+          <div class="mini-stair-header">
+            <span>最近 7 天步調</span>
+            <span class="mini-stair-toggle" id="stair-toggle-${habit.id}">${isExpanded ? '收合 30 天熱力圖 ▴' : '展開 30 天熱力圖 ▾'}</span>
+          </div>
+          <div class="mini-stair-bars">${colsHtml}</div>
+        </div>`;
+    }
+
+    function toggleHabitHeatmap(habitId) {
+      const panel = document.getElementById(`card-heatmap-${habitId}`);
+      const toggleLabel = document.getElementById(`stair-toggle-${habitId}`);
+      const isNowExpanded = !expandedHeatmapHabitIds.has(habitId);
+
+      if (isNowExpanded) {
+        expandedHeatmapHabitIds.add(habitId);
+      } else {
+        expandedHeatmapHabitIds.delete(habitId);
+        hideHeatTooltip();
+      }
+
+      if (panel) {
+        panel.classList.toggle('open', isNowExpanded);
+      }
+      if (toggleLabel) {
+        toggleLabel.textContent = isNowExpanded ? '收合 30 天熱力圖 ▴' : '展開 30 天熱力圖 ▾';
+        const wrap = toggleLabel.closest('.mini-stair-wrap');
+        if (wrap) wrap.setAttribute('aria-expanded', isNowExpanded ? 'true' : 'false');
+      }
+    }
+
     function renderTodayPage() {
       const listEl = document.getElementById('habits-list');
       const todayStr = getLocalDateStr(0);
@@ -835,9 +1650,10 @@
         listEl.innerHTML = `
           <div class="card empty-state">
             <p style="font-size:15px; font-weight:600; color:var(--text-main); margin-bottom:6px;">還沒有建立任何習慣</p>
-            <p style="font-size:13px; margin-bottom:16px;">從一個「3 分鐘就能完成的微努力目標」開始，打造不容易半途而廢的系統。</p>
-            <button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="openHabitModal()">＋ 建立第一個微習慣</button>
+            <p style="font-size:13px; margin-bottom:16px;">從一個「2～5 分鐘就能完成的舒緩步調」開始，打造不容易半途而廢的日常節奏。</p>
+            <button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="openHabitModal()">＋ 建立第一個習慣</button>
           </div>`;
+        lastCheckInAnim = null;
         return;
       }
 
@@ -846,7 +1662,7 @@
         const todayLog = habitLogs.find(l => l.log_date === todayStr);
         const todayLevel = todayLog ? todayLog.completion_level : null;
 
-        // 2A：依達成天數計算 Sprint 進度
+        // 2A：依達成天數計算 Sprint 進度（舒緩步調與理想步調皆計入有效達標）
         const earliestLogDate = habitLogs.length > 0 ? habitLogs[0].log_date : habit.sprint_start_date;
         const effectiveStart = earliestLogDate < habit.sprint_start_date ? earliestLogDate : habit.sprint_start_date;
         const sprintEnd = addDays(effectiveStart, habit.sprint_days - 1);
@@ -856,9 +1672,14 @@
         const minDays = sprintLogs.filter(l => l.completion_level === 1).length;
         const doneDays = fullDays + minDays;
 
-        const fullPct = Math.min(100, Math.round((fullDays / habit.sprint_days) * 100));
-        const minPct = Math.min(100 - fullPct, Math.round((minDays / habit.sprint_days) * 100));
+        const fullPct = Math.min(100, (fullDays / habit.sprint_days) * 100);
+        const minPct = Math.min(100 - fullPct, (minDays / habit.sprint_days) * 100);
         const totalPct = Math.min(100, Math.round((doneDays / habit.sprint_days) * 100));
+
+        const isExpanded = expandedHeatmapHabitIds.has(habit.id);
+        const detailBoxId = `card-heat-detail-${habit.id}`;
+        const miniStairHtml = renderMiniStairChart(habit, habitLogs, todayStr, isExpanded);
+        const cardHeatmapCells = buildHeatmapCellsHtml(habitLogs, detailBoxId, false);
 
         return `
           <div class="card">
@@ -869,26 +1690,28 @@
 
             <div class="progress-wrap">
               <div class="progress-meta">
-                <span>完整 ${fullDays} 天 ・ 微努力 ${minDays} 天</span>
+                <span>理想步調 ${fullDays} 天 ・ 舒緩步調 ${minDays} 天</span>
                 <span>剩餘 ${Math.max(0, habit.sprint_days - doneDays)} 天達標</span>
               </div>
               <div class="progress-track">
-                <div class="progress-fill-full" style="width:${fullPct}%"></div>
-                <div class="progress-fill-min" style="width:${minPct}%"></div>
+                <div class="progress-fill-full" style="width:${fullPct.toFixed(2)}%"></div>
+                <div class="progress-fill-min" style="width:${minPct.toFixed(2)}%"></div>
               </div>
             </div>
+
+            ${miniStairHtml}
 
             <div class="checkin-grid">
               <button class="btn-track btn-min ${todayLevel === 1 ? 'active' : ''}"
                 onclick="checkIn('${habit.id}', 1, ${habit.min_mins}, '${todayStr}')">
-                <span class="tier">今天也努力了！（1分）</span>
+                <span class="tier">舒緩步調</span>
                 <span class="goal-text">${escapeHtml(habit.min_goal)}</span>
                 <span class="mins-text">約 ${habit.min_mins} 分鐘</span>
               </button>
 
               <button class="btn-track btn-full ${todayLevel === 2 ? 'active' : ''}"
                 onclick="checkIn('${habit.id}', 2, ${habit.full_mins}, '${todayStr}')">
-                <span class="tier">完整達標（2分）</span>
+                <span class="tier">理想步調</span>
                 <span class="goal-text">${escapeHtml(habit.full_goal)}</span>
                 <span class="mins-text">約 ${habit.full_mins} 分鐘</span>
               </button>
@@ -896,7 +1719,7 @@
 
             <div class="card-footer">
               <div class="status-pill">
-                ${todayLevel === 2 ? '✓ 今日已完整達標' : todayLevel === 1 ? '✓ 今天也努力了！' : '今日尚未打卡'}
+                ${todayLevel === 2 ? '✓ 今日已完成理想步調' : todayLevel === 1 ? '✓ 今日已完成舒緩步調' : '今日尚未打卡'}
               </div>
               <div class="card-actions">
                 <button class="btn-mini" onclick="openBackfillModal('${habit.id}')">📅 補登過去</button>
@@ -904,9 +1727,30 @@
                 <button class="btn-mini" style="color:var(--text-sub);" onclick="archiveHabit('${habit.id}')">封存</button>
               </div>
             </div>
+
+            <div id="card-heatmap-${habit.id}" class="card-heatmap-collapse ${isExpanded ? 'open' : ''}">
+              <div class="card-heatmap-inner">
+                <div class="card-heatmap-body">
+                  <div class="card-heatmap-title">
+                    <span>近 30 天專屬熱力圖</span>
+                    <span style="font-size:11px; font-weight:400; color:var(--text-sub);">點擊格子查看當日狀態</span>
+                  </div>
+                  <div class="heatmap-grid">${cardHeatmapCells}</div>
+                  <div id="${detailBoxId}" class="heatmap-detail">點擊或懸停日期格子查看當日狀態</div>
+                  <div class="legend">
+                    <span><i class="dot" style="background:var(--surface-muted)"></i>無紀錄</span>
+                    <span><i class="dot" style="background:#C2CDD6"></i>中斷已標記</span>
+                    <span><i class="dot" style="background:#9BB5A8"></i>舒緩步調</span>
+                    <span><i class="dot" style="background:#4D6659"></i>理想步調</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
+
+      lastCheckInAnim = null;
     }
 
     // 執行打卡或補登（使用 Upsert 配合 Unique Constraint 防止同日重複）
@@ -926,11 +1770,12 @@
         alert('紀錄失敗：' + error.message);
         return;
       }
+      lastCheckInAnim = { habitId, dateStr: targetDateStr };
       await loadAllData();
     }
 
     /* ==========================================
-       6. 補登過去日期彈窗邏輯
+       7. 補登過去日期彈窗邏輯
        ========================================== */
     function openBackfillModal(habitId) {
       const habit = habits.find(h => h.id === habitId);
@@ -944,9 +1789,9 @@
 
       document.getElementById('bf-habit-title').textContent = `習慣項目：${habit.title}`;
       document.getElementById('bf-min-goal').textContent = habit.min_goal;
-      document.getElementById('bf-min-mins').textContent = `補登 ${habit.min_mins} 分鐘`;
+      document.getElementById('bf-min-mins').textContent = `補登約 ${habit.min_mins} 分鐘`;
       document.getElementById('bf-full-goal').textContent = habit.full_goal;
-      document.getElementById('bf-full-mins').textContent = `補登 ${habit.full_mins} 分鐘`;
+      document.getElementById('bf-full-mins').textContent = `補登約 ${habit.full_mins} 分鐘`;
 
       updateBackfillStatusPreview();
       document.getElementById('backfill-modal').classList.add('open');
@@ -971,11 +1816,11 @@
       if (!existing) {
         statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--text-main);">尚無任何紀錄</span>`;
       } else if (existing.completion_level === 2) {
-        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--primary); font-weight:600;">已完整達標（${existing.duration_mins} 分鐘）</span>`;
+        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--primary); font-weight:600;">已完成理想步調（${existing.duration_mins} 分鐘）</span>`;
       } else if (existing.completion_level === 1) {
-        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:#5E786C; font-weight:600;">已完成微努力（${existing.duration_mins} 分鐘）</span>`;
+        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:#5E786C; font-weight:600;">已完成舒緩步調（${existing.duration_mins} 分鐘）</span>`;
       } else {
-        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--accent); font-weight:600;">曾標記中斷（${escapeHtml(existing.skip_reason || '未填原因')}）</span>`;
+        statusBox.innerHTML = `📌 <strong>${selectedDate}</strong> 目前狀態：<span style="color:var(--skip-dark); font-weight:600;">曾標記中斷（${escapeHtml(existing.skip_reason || '未填原因')}）</span>`;
       }
     }
 
@@ -996,14 +1841,81 @@
     }
 
     /* ==========================================
-       7. 新增、編輯與封存習慣
+       8. 新增（3 步驟引導）、編輯與封存習慣
        ========================================== */
     function openHabitModal() {
+      habitWizardStep = 1;
+      document.getElementById('h-title').value = '';
+      document.getElementById('h-full-goal').value = '';
+      document.getElementById('h-full-mins').value = '20';
+      document.getElementById('h-min-goal').value = '';
+      document.getElementById('h-min-mins').value = '3';
+      document.getElementById('h-sprint-days').value = '14';
+      document.getElementById('h-sprint-start-date').value = getLocalDateStr(0);
+      renderWizardStep();
       document.getElementById('habit-modal').classList.add('open');
+      setTimeout(() => document.getElementById('h-title')?.focus(), 80);
     }
 
     function closeHabitModal() {
       document.getElementById('habit-modal').classList.remove('open');
+    }
+
+    function renderWizardStep() {
+      for (let s = 1; s <= 3; s++) {
+        document.getElementById(`wizard-step-${s}`).classList.toggle('hidden', s !== habitWizardStep);
+        const bar = document.getElementById(`wizard-bar-${s}`);
+        bar.classList.toggle('active', s === habitWizardStep);
+        bar.classList.toggle('done', s < habitWizardStep);
+      }
+    }
+
+    function handleWizardEnter(event, step) {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      if (step < 3) nextWizardStep();
+    }
+
+    function nextWizardStep() {
+      if (habitWizardStep === 1) {
+        const title = document.getElementById('h-title').value.trim();
+        if (!title) {
+          alert('先寫下你想養成的習慣名稱吧！');
+          document.getElementById('h-title').focus();
+          return;
+        }
+        document.getElementById('wizard-step2-title').textContent = title;
+        document.getElementById('wizard-step3-title').textContent = title;
+        habitWizardStep = 2;
+        renderWizardStep();
+        setTimeout(() => document.getElementById('h-full-goal')?.focus(), 60);
+        return;
+      }
+
+      if (habitWizardStep === 2) {
+        const fullGoal = document.getElementById('h-full-goal').value.trim();
+        const fullMins = parseInt(document.getElementById('h-full-mins').value, 10);
+        if (!fullGoal) {
+          alert('請寫下你的理想步調內容');
+          document.getElementById('h-full-goal').focus();
+          return;
+        }
+        if (!Number.isInteger(fullMins) || fullMins < 1) {
+          alert('請輸入大於 0 的有效預估分鐘數');
+          document.getElementById('h-full-mins').focus();
+          return;
+        }
+        habitWizardStep = 3;
+        renderWizardStep();
+        setTimeout(() => document.getElementById('h-min-goal')?.focus(), 60);
+      }
+    }
+
+    function prevWizardStep() {
+      if (habitWizardStep > 1) {
+        habitWizardStep--;
+        renderWizardStep();
+      }
     }
 
     function openEditHabitModal(habitId) {
@@ -1048,7 +1960,7 @@
       const sprintDays = parseInt(document.getElementById('e-sprint-days').value, 10) || 14;
 
       if (!title || !sprintStartDate || !minGoal || !fullGoal) {
-        alert('請完整填寫習慣名稱、開始日期、微努力目標與完整目標');
+        alert('請完整填寫習慣名稱、開始日期、舒緩步調目標與理想步調目標');
         return;
       }
       if (!Number.isInteger(minMins) || minMins < 1 || !Number.isInteger(fullMins) || fullMins < 1) {
@@ -1059,7 +1971,7 @@
       const btn = document.getElementById('edit-habit-save-btn');
       btn.disabled = true;
 
-      // 歷史數據保護規則：僅更新 habits 欄位，絕不回溯修改或刪除 habit_logs
+      // 歷史數據保護規則：僅更新 habits 欄位，絕不回溯修改或重算 habit_logs
       const { error } = await sb
         .from('habits')
         .update({
@@ -1087,16 +1999,24 @@
 
     async function saveHabit() {
       const title = document.getElementById('h-title').value.trim();
-      const minGoal = document.getElementById('h-min-goal').value.trim();
       const fullGoal = document.getElementById('h-full-goal').value.trim();
-      const minMins = parseInt(document.getElementById('h-min-mins').value, 10) || 3;
-      const fullMins = parseInt(document.getElementById('h-full-mins').value, 10) || 20;
+      const minGoal = document.getElementById('h-min-goal').value.trim();
+      const fullMins = parseInt(document.getElementById('h-full-mins').value, 10);
+      const minMins = parseInt(document.getElementById('h-min-mins').value, 10);
       const sprintDays = parseInt(document.getElementById('h-sprint-days').value, 10) || 14;
+      const sprintStartDate = document.getElementById('h-sprint-start-date').value || getLocalDateStr(0);
 
       if (!title || !minGoal || !fullGoal) {
-        alert('請完整填寫習慣名稱、微努力目標與完整目標');
+        alert('請完整填寫習慣名稱、理想步調與舒緩步調內容');
         return;
       }
+      if (!Number.isInteger(minMins) || minMins < 1 || !Number.isInteger(fullMins) || fullMins < 1) {
+        alert('請輸入大於 0 的有效預估分鐘數');
+        return;
+      }
+
+      const btn = document.getElementById('create-habit-save-btn');
+      btn.disabled = true;
 
       const { error } = await sb.from('habits').insert({
         user_id: currentUser.id,
@@ -1106,29 +2026,29 @@
         min_mins: minMins,
         full_mins: fullMins,
         sprint_days: sprintDays,
-        sprint_start_date: getLocalDateStr(0)
+        sprint_start_date: sprintStartDate
       });
+
+      btn.disabled = false;
 
       if (error) {
         alert('儲存失敗：' + error.message);
         return;
       }
 
-      document.getElementById('h-title').value = '';
-      document.getElementById('h-min-goal').value = '';
-      document.getElementById('h-full-goal').value = '';
       closeHabitModal();
       await loadAllData();
     }
 
     async function archiveHabit(habitId) {
       if (!confirm('確定要封存這個習慣嗎？（歷史數據仍會保留在統計看板中）')) return;
+      expandedHeatmapHabitIds.delete(habitId);
       await sb.from('habits').update({ is_active: false }).eq('id', habitId);
       await loadAllData();
     }
 
     /* ==========================================
-       8. 4B 進階數據統計看板渲染（支援依任務篩選）
+       9. 4B 進階數據統計看板渲染（支援依任務篩選）
        ========================================== */
     function syncStatsFilterOptions() {
       const selectEl = document.getElementById('stats-habit-filter');
@@ -1153,6 +2073,54 @@
     function renderStatsPage() {
       syncStatsFilterOptions();
       renderStatsMetrics();
+    }
+
+    function renderRecentHabitStats(filteredHabits, filteredLogs) {
+      const container = document.getElementById('habit-recent-stats');
+      if (!container) return;
+
+      if (filteredHabits.length === 0) {
+        container.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">尚未建立習慣，建立後即可追蹤近 7 天步調。</div>`;
+        return;
+      }
+
+      const todayStr = getLocalDateStr(0);
+      const sevenDaysAgo = getLocalDateStr(-6);
+
+      container.innerHTML = filteredHabits.map(habit => {
+        const habitLogs = filteredLogs.filter(l => l.habit_id === habit.id);
+        const rawStart = (habit.sprint_start_date || habit.created_at || todayStr).slice(0, 10);
+        const habitStart = /^\d{4}-\d{2}-\d{2}$/.test(rawStart) ? rawStart : todayStr;
+        const windowStart = habitStart > sevenDaysAgo ? (habitStart > todayStr ? todayStr : habitStart) : sevenDaysAgo;
+        const windowDays = Math.max(1, Math.min(7, diffDaysInclusive(windowStart, todayStr)));
+
+        const recentDoneLogs = habitLogs.filter(
+          l => l.log_date >= windowStart && l.log_date <= todayStr && l.completion_level > 0
+        );
+        const fullCount = recentDoneLogs.filter(l => l.completion_level === 2).length;
+        const minCount = recentDoneLogs.filter(l => l.completion_level === 1).length;
+        const doneCount = fullCount + minCount;
+
+        const rate = Math.min(100, Math.round((doneCount / windowDays) * 100));
+        const fullPct = Math.min(100, (fullCount / windowDays) * 100);
+        const minPct = Math.min(100 - fullPct, (minCount / windowDays) * 100);
+        const showGentleReminder = rate < 30 && windowDays >= 2;
+
+        return `
+          <div class="habit-stat-row">
+            <div class="habit-stat-top">
+              <span class="habit-stat-name">${escapeHtml(habit.title)}</span>
+              <span class="habit-stat-rate">近 ${windowDays} 天達標 ${doneCount}/${windowDays} 天（${rate}%）</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill-full" style="width:${fullPct.toFixed(2)}%"></div>
+              <div class="progress-fill-min" style="width:${minPct.toFixed(2)}%"></div>
+            </div>
+            ${showGentleReminder ? `
+              <div class="gentle-reminder">🌿 最近比較忙碌嗎？若心力有限，可先封存次要習慣，專注在 1～2 個核心目標。</div>
+            ` : ''}
+          </div>`;
+      }).join('');
     }
 
     function renderStatsMetrics() {
@@ -1193,18 +2161,14 @@
       }
 
       const heatEl = document.getElementById('heatmap-grid');
-      let cellsHtml = '';
-      for (let i = -29; i <= 0; i++) {
-        const dStr = getLocalDateStr(i);
-        const dayLogs = filteredLogs.filter(l => l.log_date === dStr);
-        let cls = 'heat-cell';
-        if (dayLogs.length > 0) {
-          const maxLv = Math.max(...dayLogs.map(l => l.completion_level));
-          cls += ` heat-${maxLv}`;
-        }
-        cellsHtml += `<div class="${cls}" title="${dStr}"></div>`;
+      heatEl.innerHTML = buildHeatmapCellsHtml(filteredLogs, 'stats-heatmap-detail', isAll);
+      const detailBox = document.getElementById('stats-heatmap-detail');
+      if (detailBox) {
+        detailBox.textContent = '點擊或懸停日期格子查看當日狀態';
+        detailBox.classList.remove('has-selection');
       }
-      heatEl.innerHTML = cellsHtml;
+
+      renderRecentHabitStats(filteredHabits, filteredLogs);
 
       const skipLogs = filteredLogs.filter(l => l.completion_level === 0 && l.skip_reason);
       const reasonEl = document.getElementById('reasons-chart');
@@ -1229,6 +2193,7 @@
     }
 
     function switchPage(page) {
+      hideHeatTooltip();
       const isToday = page === 'today';
       document.getElementById('page-today').classList.toggle('hidden', !isToday);
       document.getElementById('page-stats').classList.toggle('hidden', isToday);
